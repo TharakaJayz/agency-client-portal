@@ -8,11 +8,23 @@ A multi-tenant web app where a small agency (web, design or marketing) keeps its
 
 Next.js (App Router) · NestJS · PostgreSQL (Prisma) · Amazon S3 · Stripe (test mode) · Firebase App Hosting + Cloud Run
 
+## Run locally
+
+Requires Node 24 (see `.nvmrc`).
+
+```bash
+corepack enable pnpm   # installs the pinned pnpm version
+pnpm install
+pnpm lint              # also: build, dev, typecheck, test (run through Turborepo)
+```
+
+The monorepo layout: `apps/` for the deployable apps (web, api) and `packages/` for shared code. Both are empty until tasks T02 to T08.
+
 ## Documentation
 
 | What | Where |
 | --- | --- |
-| Product scope and user stories | [Phase-2-MVP-Scope.md](Phase-2-MVP-Scope.md) |
+| Product scope and user stories | [Phase-2-MVP-Scope.md](docs/planning/Phase-2-MVP-Scope.md) |
 | Design pack (flows, wireframes, ER, architecture, decisions, API, conventions) | [docs/design/](docs/design/README.md) |
 | Task breakdown and milestones | [docs/planning/task-breakdown.md](docs/planning/task-breakdown.md) |
 | Progress log | [PROJECT-LOG.md](PROJECT-LOG.md) |

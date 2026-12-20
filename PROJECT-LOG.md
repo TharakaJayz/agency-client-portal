@@ -15,11 +15,11 @@ A short, running summary of what we've done, updated after every step. It double
 - Wrote user stories US-01 to US-26, each with acceptance criteria.
 - Wrote the "Not building" list.
 - Clarified billing: the **agency owner pays us** a Free/Pro subscription (SaaS). Clients never pay. Agency→client invoices are "Later".
-- Output: [Phase-2-MVP-Scope.md](Phase-2-MVP-Scope.md)
+- Output: [Phase-2-MVP-Scope.md](docs/planning/Phase-2-MVP-Scope.md)
 
 ### Phase 3: Design ✅ (signed off 2026-12-19)
 - **Planning:** chose the tools and stack (see Decisions) and agreed to work one step at a time with a review after each step.
-- **Step 0, setup ✅:** created the tracker [Phase-3-Design.md](Phase-3-Design.md), the design pack index [docs/design/README.md](docs/design/README.md) and the folders. Installed the VS Code Draw.io extension.
+- **Step 0, setup ✅:** created the tracker [Phase-3-Design.md](docs/planning/Phase-3-Design.md), the design pack index [docs/design/README.md](docs/design/README.md) and the folders. Installed the VS Code Draw.io extension.
 - **Step 1, user flows ✅:** [user-flows.drawio](docs/design/01-user-flows/user-flows.drawio) has an overview page plus 7 flows (onboarding, post update, client approval, invite, reset password, upgrade/billing, demo). Approved with all assumptions accepted (see Decisions).
 - **Step 2, wireframes ✅ approved:** [02-wireframes/index.html](docs/design/02-wireframes/index.html) has 27 clickable low-fi HTML screens (public/auth, agency, client, emails). Each screen has notes (roles, stories, other states). All 26 stories are covered and there are no broken links.
 - **Step 3, ER design ✅ approved:** [er-diagram.drawio](docs/design/03-data-model/er-diagram.drawio) has a detailed tables page and an overview page. [data-dictionary.md](docs/design/03-data-model/data-dictionary.md) covers 14 entities, 6 enums, the relationships, indexes and code-level rules. Both are generated from one schema definition, so they always match.
@@ -33,6 +33,9 @@ A short, running summary of what we've done, updated after every step. It double
 - Board tool: **GitHub Projects** (issues + milestones, managed with the `gh` CLI). **One public monorepo** for web + api.
 - **Task breakdown ✅ approved:** [task-breakdown.md](docs/planning/task-breakdown.md) has 66 tasks (2–4 h each) in 8 demo-able milestones (M0 Foundations → M7 Launch polish), 227 h estimated / 341 h with +50%, a story → task table and a session-by-session order for M0.
 - **GitHub set up ✅:** public repo [TharakaJayz/agency-client-portal](https://github.com/TharakaJayz/agency-client-portal) with the first commit (scope, design pack, task plan); 7 labels (area + size), 8 milestones (M0–M7), 66 issues (#1–#66 = T01–T66) and the board [Agency Client Portal](https://github.com/users/TharakaJayz/projects/1) (Todo / In Progress / Done). Commits use the GitHub no-reply email to keep the real address out of public history.
+
+### Phase 5: Build
+- **M0 Foundations, T01 monorepo init ✅:** root `package.json` (private, pinned `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), Turborepo with `turbo.json` tasks (build, lint, typecheck, test, dev) and matching root scripts, `.nvmrc` (24), `.editorconfig`. Phase 2/3 docs moved to `docs/planning/` and links fixed. README has a "Run locally" section.
 
 ---
 
@@ -84,6 +87,7 @@ A short, running summary of what we've done, updated after every step. It double
 | 2026-12 | Task board: GitHub Projects; one public monorepo (not separate web/api repos) | Agent and user can both manage it; issues link to commits/PRs; one link shows the whole product |
 | 2026-12 | Milestones ordered, no calendar dates | The user works whenever there's free time |
 | 2026-12 | Build our own auth in NestJS (not Firebase Auth) | Learning goal: the user wants to hand-code with support, not only vibe-code |
+| 2026-12 | Root scripts call `turbo run <task>`; `test` depends on `^build`; `dev` is uncached and persistent | Turbo orders tasks across packages and caches results, so CI and local runs stay fast |
 
 ---
 
@@ -105,3 +109,4 @@ A short, running summary of what we've done, updated after every step. It double
    - API contract: conventions + shared types first, then one table per module (method, path, roles, request, response, errors). Use machine-readable error codes. Finish with a story → endpoint table.
    - Conventions: write the folder tree, one example module, a wireframe → route map, the full .env.example, and a PR checklist (tenant scope, roles, tests). Enforce what you can with lint and CI.
    - Planning: GitHub Issues + Milestones + a Projects board created via the `gh` CLI (needs `gh auth refresh -s project`); 2–4 h tasks, milestones that each end in a demo, estimate +50%, a story → task coverage table, and test work counted inside each API task (not as a separate phase).
+   - Monorepo: pnpm workspaces + Turborepo; pin the package manager with `packageManager` and Node with `.nvmrc`; check every markdown link after moving docs (a small shell loop does it).

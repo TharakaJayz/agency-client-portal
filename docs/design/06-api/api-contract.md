@@ -1,7 +1,7 @@
 # API contract: Agency client portal
 
 The REST API that the Next.js app calls. It's served by NestJS and documented automatically by Swagger at `/api/docs`.
-Built from: the [user stories](../../../Phase-2-MVP-Scope.md), the [wireframes](../02-wireframes/index.html), the [data model](../03-data-model/data-dictionary.md) and the [decision log](../05-decisions/decision-log.md).
+Built from: the [user stories](../../planning/Phase-2-MVP-Scope.md), the [wireframes](../02-wireframes/index.html), the [data model](../03-data-model/data-dictionary.md) and the [decision log](../05-decisions/decision-log.md).
 
 **Who can call an endpoint:** **O** Owner · **S** Staff · **C** Client · **Public** (no login) · **Internal** (Cloud Scheduler only).
 Shapes are written as TypeScript types. They become NestJS DTO classes and the generated frontend client.

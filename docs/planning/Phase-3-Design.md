@@ -4,7 +4,7 @@
 **Goal of this phase:** design every part that is expensive to change later, before writing code.
 **Time box:** about 2 weeks (weeks 2 to 3)
 **Input:** [Phase-2-MVP-Scope.md](Phase-2-MVP-Scope.md) (26 must-have user stories)
-**Output:** the design pack in [docs/design/](docs/design/README.md)
+**Output:** the design pack in [docs/design/](../design/README.md)
 
 ---
 
@@ -29,14 +29,14 @@
 ## 3. Steps
 
 - [x] **Step 0: Setup.** Tracker, `docs/design/` folders, Draw.io extension installed in VS Code
-- [x] **Step 1: User flows.** [user-flows.drawio](docs/design/01-user-flows/): onboarding, posting an update, client approval, plus secondary flows
-- [x] **Step 2: Wireframes.** [02-wireframes/index.html](docs/design/02-wireframes/): every screen, clickable, phone-friendly
-- [x] **Step 3: ER design.** [er-diagram.drawio + data-dictionary.md](docs/design/03-data-model/)
-- [x] **Step 4: Architecture and tech stack.** [architecture.drawio + tech-stack.md](docs/design/04-architecture/)
+- [x] **Step 1: User flows.** [user-flows.drawio](../design/01-user-flows/): onboarding, posting an update, client approval, plus secondary flows
+- [x] **Step 2: Wireframes.** [02-wireframes/index.html](../design/02-wireframes/): every screen, clickable, phone-friendly
+- [x] **Step 3: ER design.** [er-diagram.drawio + data-dictionary.md](../design/03-data-model/)
+- [x] **Step 4: Architecture and tech stack.** [architecture.drawio + tech-stack.md](../design/04-architecture/)
 - [ ] **Step 4b: NestJS learning spike.** 1–2 evenings, a throwaway project outside this repo
-- [x] **Step 5: Key decisions.** [decision-log.md](docs/design/05-decisions/): auth, multi-tenancy, hosting, database, payments, file storage, email
-- [x] **Step 6: API contract.** [api-contract.md](docs/design/06-api/): endpoints, shapes, roles
-- [x] **Step 7: Folder structure and conventions.** [07-conventions/](docs/design/07-conventions/)
+- [x] **Step 5: Key decisions.** [decision-log.md](../design/05-decisions/): auth, multi-tenancy, hosting, database, payments, file storage, email
+- [x] **Step 6: API contract.** [api-contract.md](../design/06-api/): endpoints, shapes, roles
+- [x] **Step 7: Folder structure and conventions.** [07-conventions/](../design/07-conventions/)
 - [x] **Step 8: Design pack review.** Traceability check and sign-off
 
 ---

@@ -1,6 +1,6 @@
 # Design pack: Agency client portal
 
-This folder holds the design work from Phase 3. Progress is tracked in [Phase-3-Design.md](../../Phase-3-Design.md).
+This folder holds the design work from Phase 3. Progress is tracked in [Phase-3-Design.md](../planning/Phase-3-Design.md).
 
 | # | Part | Files | Status |
 | --- | --- | --- | --- |
