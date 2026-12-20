@@ -20,7 +20,7 @@ agency-portal/
 │   ├── workflows/deploy-api.yml   build the Docker image and deploy to Cloud Run (main only)
 │   ├── dependabot.yml
 │   └── pull_request_template.md
-├── docker-compose.yml        local Postgres, MinIO (S3), Mailpit (email)
+├── docker-compose.yml        local Postgres, RustFS (S3), Mailpit (email)
 ├── package.json              root scripts (dev, build, lint, test) and "packageManager": "pnpm@…"
 ├── pnpm-workspace.yaml       apps/* and packages/*
 ├── turbo.json                task pipeline and caching
@@ -62,7 +62,7 @@ apps/api/
 │   │   └── utils/            hashing.ts (argon2, sha256), tokens.ts (random tokens)
 │   ├── infra/                adapters to outside services
 │   │   ├── prisma/           prisma.module.ts, prisma.service.ts, tenant-prisma.ts (agencyId extension)
-│   │   ├── storage/          storage.module.ts, storage.service.ts (S3 / MinIO, presigned POST/GET)
+│   │   ├── storage/          storage.module.ts, storage.service.ts (S3 / RustFS, presigned POST/GET)
 │   │   └── mail/             mail.module.ts, mail.service.ts (Nodemailer SMTP; Resend later)
 │   └── modules/              one folder per feature module (see the API contract)
 │       ├── auth/
@@ -186,8 +186,8 @@ apps/web/
 
 | Service | Port | Purpose |
 | --- | --- | --- |
-| `postgres` (postgres:16) | 5432 | Development database (+ a separate `test` database for e2e tests) |
-| `minio` | 9000 (API), 9001 (console) | S3 stand-in; a setup container creates the bucket and CORS rule |
+| `postgres` (postgres:16) | 5433 (host) | Development database (+ a separate `test` database for e2e tests) |
+| `s3` (RustFS) | 9000 (API), 9001 (console) | S3 stand-in; a setup container creates the bucket and CORS rule |
 | `mailpit` | 1025 (SMTP), 8025 (web inbox) | Catches every email the app sends |
 
 Stripe webhooks locally: `stripe listen --forward-to localhost:4000/api/billing/webhook`.

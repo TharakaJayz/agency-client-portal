@@ -57,7 +57,7 @@
                 <mxCell id="sys-e15" edge="1" parent="1" source="sys-api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sys-db" value="SQL&lt;br&gt;(Prisma)">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="sys-store" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;" value="&lt;b&gt;Object storage&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39;&gt;Amazon S3 (MinIO locally)&lt;br&gt;Private bucket: project files, logos&lt;/font&gt;" vertex="1">
+                <mxCell id="sys-store" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;" value="&lt;b&gt;Object storage&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39;&gt;Amazon S3 (RustFS locally)&lt;br&gt;Private bucket: project files, logos&lt;/font&gt;" vertex="1">
                     <mxGeometry height="80" width="260" x="800" y="560" as="geometry"/>
                 </mxCell>
                 <mxCell id="sys-mail" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;dashed=1;" value="&lt;b&gt;Email provider&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:11px&#39;&gt;Gmail SMTP now, Resend later&lt;br&gt;verify, invite, reset, approvals&lt;/font&gt;" vertex="1">

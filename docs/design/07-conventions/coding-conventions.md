@@ -118,7 +118,7 @@ Short rules so the code stays consistent. Most are enforced automatically by ESL
 | Environment | Where | Config source |
 | --- | --- | --- |
 | `local` | Your laptop + Docker Compose | `apps/*/.env` (git-ignored, copied from `.env.example`) |
-| `test` | CI and local e2e | `.env.test` with the `test` database; no real email or S3 (Mailpit / MinIO in CI) |
+| `test` | CI and local e2e | `.env.test` with the `test` database; no real email or S3 (Mailpit / RustFS in CI) |
 | `production` | App Hosting + Cloud Run | Google Secret Manager → environment variables (ADR-013) |
 
 No staging environment for the MVP. Pull requests are checked by CI only.
@@ -129,15 +129,15 @@ No staging environment for the MVP. Pull requests are checked by CI only.
 NODE_ENV=development
 PORT=4000
 WEB_URL=http://localhost:3000              # used in email links
-DATABASE_URL=postgresql://app:app@localhost:5432/agency
-DIRECT_URL=postgresql://app:app@localhost:5432/agency   # migrations (Neon: non-pooled URL)
+DATABASE_URL=postgresql://app:app@localhost:5433/agency
+DIRECT_URL=postgresql://app:app@localhost:5433/agency   # migrations (Neon: non-pooled URL)
 JWT_ACCESS_SECRET=change-me
 ACCESS_TOKEN_TTL_MINUTES=15
 REFRESH_TOKEN_TTL_DAYS=7
 S3_REGION=us-east-1
 S3_BUCKET=agency-portal-local
 S3_ENDPOINT=http://localhost:9000          # empty in production (real AWS)
-S3_FORCE_PATH_STYLE=true                   # MinIO only
+S3_FORCE_PATH_STYLE=true                   # local S3 stand-in only
 S3_ACCESS_KEY_ID=minioadmin
 S3_SECRET_ACCESS_KEY=minioadmin
 SMTP_HOST=localhost                        # production: smtp.gmail.com

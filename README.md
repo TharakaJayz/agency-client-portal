@@ -19,6 +19,19 @@ pnpm lint              # also: build, dev, typecheck, test (run through Turborep
 pnpm format            # Prettier (format:check in CI)
 ```
 
+### Local services
+
+```bash
+pnpm services:up     # Postgres, S3 stand-in (RustFS), Mailpit
+pnpm services:down   # stop them (data is kept; add `-v` to docker compose down to wipe it)
+```
+
+| Service | URL / port | Notes |
+| --- | --- | --- |
+| Postgres | `localhost:5433` | user/password `app`, databases `agency` and `agency_test` |
+| S3 (RustFS) | API `localhost:9000`, console `localhost:9001` | keys `minioadmin`/`minioadmin`, bucket `agency-portal-local` |
+| Mailpit | inbox `localhost:8025`, SMTP `1025` | catches every email the app sends |
+
 The monorepo layout: `apps/` for the deployable apps (web, api) and `packages/` for shared code. Both are empty until tasks T02 to T08.
 
 ## Documentation

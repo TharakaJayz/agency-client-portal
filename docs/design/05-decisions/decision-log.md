@@ -28,7 +28,7 @@ Free-tier limits were checked in December 2026. Recheck them before launch, beca
 | Web (Next.js) | `localhost:3000` | Firebase App Hosting (`<app>.web.app`) |
 | API (NestJS) | `localhost:4000` | Cloud Run, us-east4 |
 | Database | Postgres in Docker | Neon, AWS us-east-1 |
-| Files | MinIO in Docker | Amazon S3, us-east-1 |
+| Files | RustFS in Docker | Amazon S3, us-east-1 |
 | Email | Mailpit in Docker (web inbox at `localhost:8025`) | Gmail SMTP |
 | Payments | Stripe test mode + Stripe CLI forwarding webhooks | Stripe test mode, webhooks to Cloud Run |
 | Scheduled demo reset | Run it by hand (`pnpm demo:reset`) | Cloud Scheduler, nightly |
@@ -133,10 +133,10 @@ Asking for another tenant's data returns **404, not 403**, so the response doesn
   - An IAM user whose policy allows only `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject` on this bucket.
   - Its keys are stored in Secret Manager.
   - Bucket CORS allows the web origin and `localhost:3000`.
-- **Local:** MinIO in Docker Compose, using the same AWS SDK v3 code with a different endpoint.
+- **Local:** RustFS in Docker Compose, using the same AWS SDK v3 code with a different endpoint. (Changed in T03: MinIO's free Docker images were withdrawn from Docker Hub and quay.io, so we use RustFS, an S3-compatible server. A test confirmed presigned POST with a size limit works: an over-size upload is rejected with `EntityTooLarge`.)
 - **AWS account:** new accounts (since July 2025) get credit-based free usage, and a "Free plan" account closes after 6 months. **Pick the Paid plan at sign-up.** At showcase size S3 costs only cents, and the credits still apply. Set an **AWS budget alert of $5**.
 
-**Why.** S3 is the most widely used storage service and a valuable skill to show. Presigned uploads keep big files away from the API, and MinIO makes offline testing easy.
+**Why.** S3 is the most widely used storage service and a valuable skill to show. Presigned uploads keep big files away from the API, and RustFS makes offline testing easy.
 **Alternatives.** Firebase Storage or Google Cloud Storage (simpler auth through Cloud Run, but a less transferable skill); Cloudflare R2.
 **Consequences.** A second cloud account and one long-lived key to protect. The `StorageModule` adapter keeps the provider swappable.
 

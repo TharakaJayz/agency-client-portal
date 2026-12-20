@@ -35,7 +35,7 @@ If that's too long, the easiest cuts are **M6 billing** (the simplest version: p
 | --- | --- | --- | --- | --- | --- |
 | T01 | Monorepo init: git, pnpm workspaces, Turborepo, `.nvmrc`, `.editorconfig`, `.gitignore`, move planning docs to `docs/planning/`, README stub | infra | M | 3 | 4.5 |
 | T02 | `@agency/config` package: shared tsconfig, ESLint flat config, Prettier; root `lint` / `typecheck` scripts | infra | M | 3 | 4.5 |
-| T03 | `docker-compose.yml`: Postgres (+ `test` database), MinIO + bucket/CORS setup, Mailpit; `services:up/down` scripts | infra | M | 3 | 4.5 |
+| T03 | `docker-compose.yml`: Postgres (+ `test` database), RustFS + bucket/CORS setup, Mailpit; `services:up/down` scripts | infra | M | 3 | 4.5 |
 | T04 | NestJS scaffold: `main.ts` (`/api` prefix, helmet, cookie-parser, global ValidationPipe), ConfigModule + env validation, pino logging, `GET /health` | api | L | 4 | 6 |
 | T05 | Prisma: `schema.prisma` for all 14 tables from the data dictionary (snake_case mapping, enums, indexes), first migration | api | L | 4 | 6 |
 | T06 | Common building blocks: `AppException`, error codes, exception filter, pagination DTO, Swagger at `/api/docs` writing `openapi.json` | api | M | 3 | 4.5 |
@@ -69,7 +69,7 @@ If that's too long, the easiest cuts are **M6 billing** (the simplest version: p
 
 | ID | Task | Area | Size | Est. | +50% |
 | --- | --- | --- | --- | --- | --- |
-| T25 | StorageModule: S3 client, presigned POST (size/type conditions) and GET, MinIO config + tests | api | L | 4 | 6 |
+| T25 | StorageModule: S3 client, presigned POST (size/type conditions) and GET, RustFS config + tests | api | L | 4 | 6 |
 | T26 | Workspace: `GET/PATCH /workspace`, logo upload-url / confirm / delete + tests | api | M | 3 | 4.5 |
 | T27 | Web: settings page + reusable single-file uploader (logo) | web | L | 4 | 6 |
 | T28 | Client companies CRUD (`HAS_PROJECTS`, `NAME_TAKEN`) + tests | api | M | 3 | 4.5 |
@@ -182,7 +182,7 @@ If that's too long, the easiest cuts are **M6 billing** (the simplest version: p
 | --- | --- | --- |
 | 1 | T01 Monorepo init | pnpm workspaces and Turborepo basics |
 | 2 | T02 Shared config | ESLint flat config, shared tsconfig |
-| 3 | T03 Docker services | Docker Compose, MinIO, Mailpit |
+| 3 | T03 Docker services | Docker Compose, RustFS, Mailpit |
 | 4 | T04 NestJS scaffold | Nest bootstrap, config validation (**good NestJS warm-up**) |
 | 5 | T05 Prisma schema | Prisma models, relations, migrations |
 | 6 | T06 Common building blocks | Exception filters, Swagger |

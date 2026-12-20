@@ -40,7 +40,7 @@ One **Next.js web app**, one **NestJS API** split into feature modules, and one 
 | Testing | Jest + Supertest (API unit and e2e), Playwright (key user flows) | Nest's defaults, plus real browser tests of the 3 main flows | Vitest |
 | Code quality | ESLint + Prettier, strict TS (`strict: true`) | Consistent code | — |
 | CI | GitHub Actions: lint, type-check, test, build | Free, standard | — |
-| Local dev | Docker Compose for PostgreSQL + MinIO (local S3) + Mailpit (email catcher) | One command to start dependencies | Installing Postgres locally |
+| Local dev | Docker Compose for PostgreSQL + RustFS (local S3) + Mailpit (email catcher) | One command to start dependencies | Installing Postgres locally |
 
 ## 3. Infrastructure (decided in Step 5)
 
@@ -53,7 +53,7 @@ See the [decision log](../05-decisions/decision-log.md) for the reasons behind e
 | Multi-tenancy | Shared DB + `agencyId`; guard + Prisma extension + cross-tenant tests (ADR-004) |
 | Hosting | Firebase App Hosting (web), Cloud Run us-east4 (API) (ADR-007) |
 | Database | Neon PostgreSQL, us-east-1 (ADR-006) |
-| File storage | Amazon S3 us-east-1, presigned POST/GET; MinIO locally (ADR-008) |
+| File storage | Amazon S3 us-east-1, presigned POST/GET; RustFS locally (ADR-008) |
 | Email | Gmail SMTP via Nodemailer; Mailpit locally; Resend later (ADR-009) |
 | Payments | Stripe Checkout + Portal, Pro $19/month, test mode (ADR-010) |
 | Scheduled jobs | Cloud Scheduler → `/internal/demo/reset` (ADR-011) |
