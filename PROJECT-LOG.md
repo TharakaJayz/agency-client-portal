@@ -28,10 +28,11 @@ A short, running summary of what we've done, updated after every step. It double
 - **Step 6, API contract ✅ approved:** [api-contract.md](docs/design/06-api/api-contract.md) has the conventions (base `/api`, cookie auth, 404 tenant rule, error format with codes, pagination), shared TS types, the S3 upload flow, 56 endpoints in 10 modules with roles, requests, responses and errors, and a story → endpoint table (all 26 covered).
 - **Step 7, folder structure and conventions ✅ approved:** [folder-structure.md](docs/design/07-conventions/folder-structure.md) covers the monorepo layout, NestJS module shape, Next.js routes (`/app` agency, `/portal` client), packages and Docker services. [coding-conventions.md](docs/design/07-conventions/coding-conventions.md) covers naming, TS, API and web rules, testing, the git workflow, env vars and linting.
 
-### Phase 4: Plan the work 🔄
+### Phase 4: Plan the work ✅
 - Started: choosing the task board tool. No fixed weekly schedule; work happens whenever there's free time, so milestones are ordered by sequence, not calendar dates.
 - Board tool: **GitHub Projects** (issues + milestones, managed with the `gh` CLI). **One public monorepo** for web + api.
-- **Task breakdown 🔍 in review:** [task-breakdown.md](docs/planning/task-breakdown.md) has 66 tasks (2–4 h each) in 8 demo-able milestones (M0 Foundations → M7 Launch polish), 227 h estimated / 341 h with +50%, a story → task table and a session-by-session order for M0.
+- **Task breakdown ✅ approved:** [task-breakdown.md](docs/planning/task-breakdown.md) has 66 tasks (2–4 h each) in 8 demo-able milestones (M0 Foundations → M7 Launch polish), 227 h estimated / 341 h with +50%, a story → task table and a session-by-session order for M0.
+- **GitHub set up ✅:** public repo [TharakaJayz/agency-client-portal](https://github.com/TharakaJayz/agency-client-portal) with the first commit (scope, design pack, task plan); 7 labels (area + size), 8 milestones (M0–M7), 66 issues (#1–#66 = T01–T66) and the board [Agency Client Portal](https://github.com/users/TharakaJayz/projects/1) (Todo / In Progress / Done). Commits use the GitHub no-reply email to keep the real address out of public history.
 
 ---
 
@@ -103,4 +104,4 @@ A short, running summary of what we've done, updated after every step. It double
    - Decisions: one ADR per choice (context, decision, why, alternatives, consequences). Check free-tier limits against official pages, and look for platform catches (e.g. scale-to-zero breaks in-process cron).
    - API contract: conventions + shared types first, then one table per module (method, path, roles, request, response, errors). Use machine-readable error codes. Finish with a story → endpoint table.
    - Conventions: write the folder tree, one example module, a wireframe → route map, the full .env.example, and a PR checklist (tenant scope, roles, tests). Enforce what you can with lint and CI.
-   - Planning: 2–4 h tasks, milestones that each end in a demo, estimate +50%, a story → task coverage table, and test work counted inside each API task (not as a separate phase).
+   - Planning: GitHub Issues + Milestones + a Projects board created via the `gh` CLI (needs `gh auth refresh -s project`); 2–4 h tasks, milestones that each end in a demo, estimate +50%, a story → task coverage table, and test work counted inside each API task (not as a separate phase).
