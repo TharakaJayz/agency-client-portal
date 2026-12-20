@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing and plans · Wireframe</title><link rel="stylesheet" href="../wireframe.css"></head>
+<body><div class="wf-bar"><b>WIREFRAME</b><span>Billing and plans</span><a href="../index.html">← All screens</a></div>
+<div class="topbar"><span class="logo"></span><b>Bright Pixel Studio</b><span class="spacer"></span><span class="hide-phone">Sam Perera (Owner) ▾</span> <a href="login.html">Log out</a></div><div class="layout"><nav class="sidebar"><a href="agency-dashboard.html" class="">Dashboard</a><a href="projects.html" class="">Projects</a><a href="clients.html" class="">Clients</a><a href="team.html" class="">Team</a><a href="settings.html" class="">Settings</a><a href="billing.html" class="active">Billing (Owner only)</a></nav><main>
+<h1>Billing</h1><p>You are on the <b>Free</b> plan · 2 of 2 projects · 2 of 3 clients used</p>
+<div class="grid"><div class="card plan current"><h3>Free</h3><div class="stat">$0</div><p>2 projects · 3 clients</p><p class="muted">Current plan</p></div>
+<div class="card plan"><h3>Pro</h3><div class="stat">$X/mo</div><p>Unlimited projects and clients</p><a class="btn primary" href="#">Upgrade to Pro</a></div></div>
+<p class="muted">Payments are handled by Stripe (test mode).</p>
+<div class="state"><div class="muted">State: on Pro</div><p>You are on <b>Pro</b>. Renews 14 Feb.</p><a class="btn " href="#">Manage subscription</a><span class="muted">Opens the Stripe portal (change card / cancel)</span></div>
+<div class="state"><div class="muted">State: after checkout</div><div class="info">Thanks! Your plan will update in a few seconds.</div></div>
+<div class="state"><div class="muted">State: payment cancelled</div><div class="alert">Payment cancelled. You are still on Free.</div></div></main></div>
+<aside class="wf-notes"><h3>Wireframe notes</h3><p><b>Who sees it:</b> Owner only</p><p><b>User stories:</b> US-23, US-24 · <b>Flows:</b> Flow 6</p><b>Other states / rules</b><ul><li>Free (shown)</li><li>Pro</li><li>After checkout</li><li>Cancelled</li></ul></aside>
+</body></html>

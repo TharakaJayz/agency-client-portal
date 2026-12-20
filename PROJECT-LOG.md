@@ -1,0 +1,106 @@
+# Project log: Agency client portal
+
+A short, running summary of what we've done, updated after every step. It doubles as a playbook for the next project.
+
+---
+
+## Timeline
+
+### Phase 1: Idea
+- Not logged here (done before this log started).
+
+### Phase 2: MVP scope ✅
+- Brainstormed 38 features and sorted them into Must (26), Nice-to-have and Later.
+- Grouped the 26 must-haves into 7 core features.
+- Wrote user stories US-01 to US-26, each with acceptance criteria.
+- Wrote the "Not building" list.
+- Clarified billing: the **agency owner pays us** a Free/Pro subscription (SaaS). Clients never pay. Agency→client invoices are "Later".
+- Output: [Phase-2-MVP-Scope.md](Phase-2-MVP-Scope.md)
+
+### Phase 3: Design ✅ (signed off 2026-12-19)
+- **Planning:** chose the tools and stack (see Decisions) and agreed to work one step at a time with a review after each step.
+- **Step 0, setup ✅:** created the tracker [Phase-3-Design.md](Phase-3-Design.md), the design pack index [docs/design/README.md](docs/design/README.md) and the folders. Installed the VS Code Draw.io extension.
+- **Step 1, user flows ✅:** [user-flows.drawio](docs/design/01-user-flows/user-flows.drawio) has an overview page plus 7 flows (onboarding, post update, client approval, invite, reset password, upgrade/billing, demo). Approved with all assumptions accepted (see Decisions).
+- **Step 2, wireframes ✅ approved:** [02-wireframes/index.html](docs/design/02-wireframes/index.html) has 27 clickable low-fi HTML screens (public/auth, agency, client, emails). Each screen has notes (roles, stories, other states). All 26 stories are covered and there are no broken links.
+- **Step 3, ER design ✅ approved:** [er-diagram.drawio](docs/design/03-data-model/er-diagram.drawio) has a detailed tables page and an overview page. [data-dictionary.md](docs/design/03-data-model/data-dictionary.md) covers 14 entities, 6 enums, the relationships, indexes and code-level rules. Both are generated from one schema definition, so they always match.
+- **Step 4, architecture ✅ approved:** [architecture.drawio](docs/design/04-architecture/architecture.drawio) has a system page and an inside-the-API page (request pipeline + 11 feature modules + 5 shared modules). [tech-stack.md](docs/design/04-architecture/tech-stack.md) lists each choice with why and alternatives, a module → story map and the Step 5 placeholders.
+- **Step 5, key decisions ✅ approved:** [decision-log.md](docs/design/05-decisions/decision-log.md) has 14 ADRs (auth, web↔API proxy, tenancy, roles, DB, hosting, S3, email, Stripe, scheduler, domain, config/secrets, security). Free-tier limits checked against official sources. The architecture diagram and tech stack were updated to match.
+- **Step 6, API contract ✅ approved:** [api-contract.md](docs/design/06-api/api-contract.md) has the conventions (base `/api`, cookie auth, 404 tenant rule, error format with codes, pagination), shared TS types, the S3 upload flow, 56 endpoints in 10 modules with roles, requests, responses and errors, and a story → endpoint table (all 26 covered).
+- **Step 7, folder structure and conventions ✅ approved:** [folder-structure.md](docs/design/07-conventions/folder-structure.md) covers the monorepo layout, NestJS module shape, Next.js routes (`/app` agency, `/portal` client), packages and Docker services. [coding-conventions.md](docs/design/07-conventions/coding-conventions.md) covers naming, TS, API and web rules, testing, the git workflow, env vars and linting.
+
+### Phase 4: Plan the work 🔄
+- Started: choosing the task board tool. No fixed weekly schedule; work happens whenever there's free time, so milestones are ordered by sequence, not calendar dates.
+- Board tool: **GitHub Projects** (issues + milestones, managed with the `gh` CLI). **One public monorepo** for web + api.
+- **Task breakdown 🔍 in review:** [task-breakdown.md](docs/planning/task-breakdown.md) has 66 tasks (2–4 h each) in 8 demo-able milestones (M0 Foundations → M7 Launch polish), 227 h estimated / 341 h with +50%, a story → task table and a session-by-session order for M0.
+
+---
+
+## Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12 | Diagrams are draw.io files in the repo | Visual, editable in VS Code, and version-controlled. AI can write the XML directly, so no web tool is needed |
+| 2026-12 | Wireframes are clickable low-fi HTML | Quick to change, clickable through the flows, can be checked on a phone |
+| 2026-12 | Next.js + TypeScript frontend | Already familiar |
+| 2026-12 | Separate NestJS + TypeScript API, in a monorepo | Shows backend skill and gives a clear API contract. NestJS was chosen in order to learn it (Node knowledge transfers) |
+| 2026-12 | The owner must verify their email before reaching the dashboard | Trusted accounts. Accepting an invite also counts as verification |
+| 2026-12 | One account belongs to one agency (MVP) | Simpler auth and tenancy. Inviting an already-registered email shows an error |
+| 2026-12 | Any client user of the company can approve; the first decision is final | Simple and clear. To ask again, staff post a new update |
+| 2026-12 | Only the Owner invites Staff; Owner and Staff can both invite Clients | Keeps team control with the Owner |
+| 2026-12 | Emails go out only for approvals, invites and account events, not comments | Less noise and less to build |
+| 2026-12 | A downgrade keeps data but blocks new items over the Free limits | No data loss |
+| 2026-12 | Demo: visitor picks agency or client view; emails off; nightly reset | Shows both sides of the product safely |
+| 2026-12 | Only the Stripe webhook changes the plan, never the redirect | The redirect can be faked |
+| 2026-12 | Updates have a title as well as the text | Clearer lists and emails |
+| 2026-12 | Dashboard "Recent activity" is built from the latest updates and approvals, not a full activity log | Meets US-20 without building the nice-to-have log |
+| 2026-12 | Project Files tab (clients see it too). Images/PDF/ZIP/DOCX, max 20 MB; logo max 2 MB | Simple, safe limits |
+| 2026-12 | Settings and Billing are Owner-only; Staff see Team as read-only | Owner controls the account |
+| 2026-12 | Status is changed from the project page; archived projects are read-only and hidden by default | Simple project lifecycle |
+| 2026-12 | Pro price is still TBD ("$X/mo") | Decide before billing is built |
+| 2026-12 | Database: PostgreSQL | Relational data, strong constraints, enums, partial indexes |
+| 2026-12 | UUID keys, `agencyId` on every tenant table, global User + Membership (UNIQUE userId) | Safe IDs; tenant isolation; one agency per account now, easy to allow several later |
+| 2026-12 | Tokens (verify, reset, invite, refresh) stored only as hashes | A leaked DB can't be used to log in |
+| 2026-12 | Approval decision stored on Update (no Approval table); no activity-log table | The first decision is final; the activity feed is derived from timestamps |
+| 2026-12 | StripeEvent table for webhook idempotency | Stripe can send the same event twice |
+| 2026-12 | Keep AuthToken and RefreshToken as technical tables | Single-use, expiring links and real logout / instant access removal need stored state |
+| 2026-12 | Plan limits count non-archived projects; a removed member's User row is kept; a client company with projects can't be deleted; logo is `logoKey` on Agency | Defaults accepted when Step 3 was approved (can be revisited) |
+| 2026-12 | Architecture: modular monolith (one NestJS API with feature modules + one Next.js app); pnpm + Turborepo monorepo | Right size for an MVP; microservices add cost with no benefit here |
+| 2026-12 | Prisma ORM | Typed queries plus migrations; the data dictionary maps 1:1 to the schema |
+| 2026-12 | Tailwind + shadcn/ui | Modern and professional-looking; you own the component code |
+| 2026-12 | OpenAPI (Swagger) from NestJS → generated typed client for Next.js | Types stay in sync, and clients get live API docs |
+| 2026-12 | Emails sent in-process; @nestjs/schedule cron for the demo reset; no queue or Redis | No extra infrastructure for the MVP |
+| 2026-12 | TanStack Query, React Hook Form + Zod, class-validator DTOs, Docker Compose for local dev, GitHub Actions CI | Standard, well-documented choices (accepted with Step 4) |
+| 2026-12 | Hosting direction: Firebase App Hosting (web), Cloud Run (API), Neon (Postgres), Resend (email). Budget alert set and Cloud Run min instances 0 | The user already has Blaze; about $0 at showcase traffic; Cloud SQL has no free tier. Final details go in Step 5 |
+| 2026-12 | File storage: Amazon S3 (private bucket, presigned URLs, IAM user limited to one bucket, key in Secret Manager); MinIO for local dev | Widely used skill (new for the user); offline local testing; costs cents |
+| 2026-12 | Region: US East for everything (Cloud Run us-east4, Neon and S3 us-east-1) | Biggest client market; services close together |
+| 2026-12 | Free `web.app` domain; email via Gmail SMTP (Nodemailer) + Mailpit locally; Resend once a domain exists | $0; every feature still testable |
+| 2026-12 | Pro plan $19/month (Stripe test mode) | Realistic small-agency SaaS price |
+| 2026-12 | Auth details: argon2id, 15-min JWT cookie, 7-day rotating refresh token with theft detection, rate limits | Standard secure pattern |
+| 2026-12 | Next.js proxies `/api/*` to Cloud Run | Browsers block cross-site cookies; no custom domain needed |
+| 2026-12 | Cloud Scheduler triggers the demo reset (replaces the in-process cron) | Cloud Run scales to zero, so an in-process cron wouldn't fire |
+| 2026-12 | AWS account: choose the Paid plan + $5 budget alert | Free-plan accounts close after 6 months; S3 costs cents |
+| 2026-12 | Planning docs move to `docs/planning/` at build start; DB tables/columns in snake_case via Prisma `@@map`/`@map`; `git init` + GitHub repo at build start | Defaults accepted when Phase 3 was signed off |
+| 2026-12 | Task board: GitHub Projects; one public monorepo (not separate web/api repos) | Agent and user can both manage it; issues link to commits/PRs; one link shows the whole product |
+| 2026-12 | Milestones ordered, no calendar dates | The user works whenever there's free time |
+| 2026-12 | Build our own auth in NestJS (not Firebase Auth) | Learning goal: the user wants to hand-code with support, not only vibe-code |
+
+---
+
+## Playbook for the next project
+
+1. **Idea:** one-paragraph pitch, the roles, the problem it replaces.
+2. **Scope:** brainstorm features → sort M/N/L → group into 5–7 core features → user stories + acceptance criteria → "Not building" list → freeze.
+3. **Design:** user flows → wireframes → ER diagram → architecture and stack → key decisions (ADRs) → API contract → folder structure and conventions.
+4. **Working method:** one step at a time, review, then approve before the next step. Keep every artefact as a file in the repo.
+5. **Tooling tips:**
+   - `.drawio` files open in VS Code with the "Draw.io Integration" extension (page tabs at the bottom).
+   - AI can generate `.drawio` XML and HTML wireframes straight into the repo, with no browser or extension needed.
+   - Write down assumptions in each diagram's notes and confirm them before moving on.
+   - Wireframes: one shared CSS file, greys only, a notes box per screen, and other states shown as dotted boxes. Add an "emails" screen too, since emails are part of the UI.
+   - Add a story → screen coverage table to the wireframe index to catch missing features early.
+   - ER: generate the diagram and the data dictionary from one schema definition. Keep two pages: detailed tables plus an entities-only overview. Leave repetitive links (tenant key, created-by) off the detailed page.
+   - Architecture: draw two levels, the system (boxes + external services) and inside the API (request pipeline + modules). Map each module to the scope's core features and stories.
+   - Decisions: one ADR per choice (context, decision, why, alternatives, consequences). Check free-tier limits against official pages, and look for platform catches (e.g. scale-to-zero breaks in-process cron).
+   - API contract: conventions + shared types first, then one table per module (method, path, roles, request, response, errors). Use machine-readable error codes. Finish with a story → endpoint table.
+   - Conventions: write the folder tree, one example module, a wireframe → route map, the full .env.example, and a PR checklist (tenant scope, roles, tests). Enforce what you can with lint and CI.
+   - Planning: 2–4 h tasks, milestones that each end in a demo, estimate +50%, a story → task coverage table, and test work counted inside each API task (not as a separate phase).
