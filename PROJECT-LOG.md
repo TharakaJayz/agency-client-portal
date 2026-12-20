@@ -36,6 +36,7 @@ A short, running summary of what we've done, updated after every step. It double
 
 ### Phase 5: Build
 - **M0 Foundations, T01 monorepo init ✅:** root `package.json` (private, pinned `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), Turborepo with `turbo.json` tasks (build, lint, typecheck, test, dev) and matching root scripts, `.nvmrc` (24), `.editorconfig`. Phase 2/3 docs moved to `docs/planning/` and links fixed. README has a "Run locally" section.
+- **M0 T02 shared config ✅:** `packages/config` (`@agency/config`) exports `tsconfig.base.json` (strict + `noUncheckedIndexedAccess`), a Prettier config and an ESLint flat config (typescript-eslint strict, no `any`, sorted imports, no import cycles, Prettier last). Root `prettier.config.mjs` re-exports it; `pnpm format` / `format:check` added. Rules proven on a throwaway bad file.
 
 ---
 
@@ -88,6 +89,8 @@ A short, running summary of what we've done, updated after every step. It double
 | 2026-12 | Milestones ordered, no calendar dates | The user works whenever there's free time |
 | 2026-12 | Build our own auth in NestJS (not Firebase Auth) | Learning goal: the user wants to hand-code with support, not only vibe-code |
 | 2026-12 | Root scripts call `turbo run <task>`; `test` depends on `^build`; `dev` is uncached and persistent | Turbo orders tasks across packages and caches results, so CI and local runs stay fast |
+| 2026-12 | ESLint 9 + TypeScript 5.9 (not the newest 10 / 7) | `eslint-plugin-import` and `typescript-eslint` don't support ESLint 10 or TS 7 yet (pnpm peer check) |
+| 2026-12 | Prettier ignores `docs/` and `*.md` | Reformatting hand-written tables would only create noisy diffs |
 
 ---
 
@@ -110,3 +113,4 @@ A short, running summary of what we've done, updated after every step. It double
    - Conventions: write the folder tree, one example module, a wireframe → route map, the full .env.example, and a PR checklist (tenant scope, roles, tests). Enforce what you can with lint and CI.
    - Planning: GitHub Issues + Milestones + a Projects board created via the `gh` CLI (needs `gh auth refresh -s project`); 2–4 h tasks, milestones that each end in a demo, estimate +50%, a story → task coverage table, and test work counted inside each API task (not as a separate phase).
    - Monorepo: pnpm workspaces + Turborepo; pin the package manager with `packageManager` and Node with `.nvmrc`; check every markdown link after moving docs (a small shell loop does it).
+   - Shared config package: one place for tsconfig, ESLint and Prettier. Run `pnpm peers check` after installing, and prove each lint rule fires on a throwaway bad file.

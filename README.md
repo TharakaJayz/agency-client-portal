@@ -16,6 +16,7 @@ Requires Node 24 (see `.nvmrc`).
 corepack enable pnpm   # installs the pinned pnpm version
 pnpm install
 pnpm lint              # also: build, dev, typecheck, test (run through Turborepo)
+pnpm format            # Prettier (format:check in CI)
 ```
 
 The monorepo layout: `apps/` for the deployable apps (web, api) and `packages/` for shared code. Both are empty until tasks T02 to T08.
