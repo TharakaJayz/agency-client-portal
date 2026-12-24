@@ -84,8 +84,8 @@ Short rules so the code stays consistent. Most are enforced automatically by ESL
 
 | Kind | Tool | Where | What must be covered |
 | --- | --- | --- | --- |
-| Unit | Jest | next to the file, `*.spec.ts` | Service rules: plan limits, approval state changes, token expiry, role checks |
-| API e2e | Jest + Supertest, real Postgres `test` database | `apps/api/test/*.e2e-spec.ts` | Every endpoint: happy path, wrong role (403), **other agency's IDs (404)**, invalid input (422) |
+| Unit | Vitest | next to the file, `*.spec.ts` | Service rules: plan limits, approval state changes, token expiry, role checks |
+| API e2e | Vitest + Supertest, real Postgres `test` database | `apps/api/test/*.e2e-spec.ts` | Every endpoint: happy path, wrong role (403), **other agency's IDs (404)**, invalid input (422) |
 | Browser e2e | Playwright | `apps/web/e2e/` | The 3 main flows: onboarding, posting an update, client approval |
 
 - Tests use **factories** (`makeProject({ agency })`), not shared fixtures.

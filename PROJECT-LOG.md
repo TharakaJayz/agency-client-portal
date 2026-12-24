@@ -38,6 +38,7 @@ A short, running summary of what we've done, updated after every step. It double
 - **M0 Foundations, T01 monorepo init ✅:** root `package.json` (private, pinned `packageManager`, `engines`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), Turborepo with `turbo.json` tasks (build, lint, typecheck, test, dev) and matching root scripts, `.nvmrc` (24), `.editorconfig`. Phase 2/3 docs moved to `docs/planning/` and links fixed. README has a "Run locally" section.
 - **M0 T02 shared config ✅:** `packages/config` (`@agency/config`) exports `tsconfig.base.json` (strict + `noUncheckedIndexedAccess`), a Prettier config and an ESLint flat config (typescript-eslint strict, no `any`, sorted imports, no import cycles, Prettier last). Root `prettier.config.mjs` re-exports it; `pnpm format` / `format:check` added. Rules proven on a throwaway bad file.
 - **M0 T03 Docker services ✅:** `docker-compose.yml` runs Postgres 16 (databases `agency` + `agency_test` via an init script, healthcheck, named volume), an S3 stand-in with a one-shot setup job that creates the bucket and CORS rule, and Mailpit. `pnpm services:up/down` added. Verified: both databases exist, presigned POST works and rejects over-size uploads, CORS preflight answers.
+- **M0 T04 NestJS scaffold ✅:** `apps/api` (`@agency/api`, NestJS 12 on Express, ESM) extends the shared tsconfig and ESLint. `main.ts` + `app.setup.ts` apply the `/api` prefix, helmet, cookie-parser and a global `ValidationPipe` (shared with the e2e tests). `ConfigModule` validates every env var with Zod at start-up (`.env.example` matches the Docker services). `nestjs-pino` gives structured logs with credentials redacted. `GET /api/health` returns `{ status: "ok" }`. Vitest unit + e2e tests pass. Removed the CLI's default Observe telemetry, oxlint and mau.
 
 ---
 
@@ -92,6 +93,10 @@ A short, running summary of what we've done, updated after every step. It double
 | 2026-12 | Root scripts call `turbo run <task>`; `test` depends on `^build`; `dev` is uncached and persistent | Turbo orders tasks across packages and caches results, so CI and local runs stay fast |
 | 2026-12 | ESLint 9 + TypeScript 5.9 (not the newest 10 / 7) | `eslint-plugin-import` and `typescript-eslint` don't support ESLint 10 or TS 7 yet (pnpm peer check) |
 | 2026-12 | Local S3 stand-in is RustFS, not MinIO | MinIO's free Docker images are gone from Docker Hub and quay.io; RustFS passed a presigned-POST size-limit test |
+| 2026-12 | API tests use Vitest (not Jest); API lint uses the shared ESLint (not the CLI's oxlint) | Vitest is Nest 12's default and works with ESM; one lint ruleset for the whole repo |
+| 2026-12 | Env validation with Zod (not class-validator) | Less boilerplate; Zod is already planned for the web forms |
+| 2026-12 | `consistent-type-imports` is off for `apps/api` | `import type` on an injected class silently breaks NestJS dependency injection |
+| 2026-12 | NestJS is written by Claude for now; user keeps a local, uncommitted `docs/learning/nestjs-concepts.md` | User wants to move forward and learn the framework later |
 | 2026-12 | Postgres published on host port 5433 | 5432 was already used by another Postgres on the user's machine |
 | 2026-12 | Prettier ignores `docs/` and `*.md` | Reformatting hand-written tables would only create noisy diffs |
 
@@ -118,3 +123,5 @@ A short, running summary of what we've done, updated after every step. It double
    - Monorepo: pnpm workspaces + Turborepo; pin the package manager with `packageManager` and Node with `.nvmrc`; check every markdown link after moving docs (a small shell loop does it).
    - Shared config package: one place for tsconfig, ESLint and Prettier. Run `pnpm peers check` after installing, and prove each lint rule fires on a throwaway bad file.
    - Before choosing a tool in a design, pull its Docker image early: free images can disappear (MinIO). Test the one feature you depend on (here: presigned POST size limit), not just "it starts". Check host ports are free (`nc -z localhost <port>`).
+   - New framework versions change the defaults (Nest 12: ESM, Vitest, oxlint, built-in telemetry). Read the generated files before building on them and remove what the design didn't ask for.
+   - Put app-wide setup in one function (`configureApp`) that both `main.ts` and the e2e tests call, so tests run the app the way production does.

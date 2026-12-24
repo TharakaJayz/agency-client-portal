@@ -42,7 +42,7 @@ If that's too long, the easiest cuts are **M6 billing** (the simplest version: p
 | T07 | Next.js scaffold: App Router, Tailwind, shadcn/ui init, root providers (TanStack Query, toasts), public / `app` / `portal` layout shells | web | L | 4 | 6 |
 | T08 | `@agency/api-client`: openapi-typescript + openapi-fetch wrapper, `pnpm api:client`, `lib/api.ts`, `/api` rewrite in `next.config.ts` | web | M | 3 | 4.5 |
 | T09 | CI: GitHub Actions (lint, typecheck, test, build with a Postgres service), Dependabot, PR template | infra | M | 3 | 4.5 |
-| T10 | API test setup: Jest e2e with the test database, truncate helper, factories skeleton, first `/health` e2e test | api | M | 3 | 4.5 |
+| T10 | API test setup: Vitest e2e with the test database, truncate helper, factories skeleton, first `/health` e2e test | api | M | 3 | 4.5 |
 | T11 | Deploy API: GCP project, Dockerfile, Artifact Registry, Cloud Run (us-east4, min 0 / max 2), Neon database, Secret Manager, $5 budget alert, deploy workflow | infra | L | 4 | 6 |
 | T12 | Deploy web: Firebase App Hosting from GitHub, `/api` rewrite to Cloud Run, landing page warm-up ping | infra | M | 3 | 4.5 |
 
@@ -189,7 +189,7 @@ If that's too long, the easiest cuts are **M6 billing** (the simplest version: p
 | 7 | T07 Next.js scaffold | App Router layouts, shadcn/ui |
 | 8 | T08 API client | OpenAPI → typed client |
 | 9 | T09 CI | GitHub Actions |
-| 10 | T10 Test setup | Jest e2e with a real database |
+| 10 | T10 Test setup | Vitest e2e with a real database |
 | 11 | T11 Deploy API | Docker, Cloud Run, Neon, Secret Manager |
 | 12 | T12 Deploy web | Firebase App Hosting |
 

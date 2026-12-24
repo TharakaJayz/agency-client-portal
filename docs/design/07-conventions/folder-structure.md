@@ -53,7 +53,7 @@ apps/api/
 │   ├── main.ts               bootstrap: global prefix /api, helmet, cookie parser, ValidationPipe, Swagger
 │   ├── app.module.ts         imports every module below
 │   ├── config/
-│   │   └── env.validation.ts every env var, validated at start-up
+│   │   └── env.validation.ts every env var, validated at start-up (Zod)
 │   ├── common/               shared building blocks (no business logic)
 │   │   ├── guards/           auth.guard.ts, tenant.guard.ts, roles.guard.ts, internal.guard.ts
 │   │   ├── decorators/       public.decorator.ts, roles.decorator.ts, current-user.decorator.ts, current-membership.decorator.ts
@@ -78,7 +78,7 @@ apps/api/
 │       ├── demo/
 │       └── health/
 ├── test/
-│   ├── jest-e2e.json
+│   ├── vitest.config.e2e.ts
 │   ├── setup.ts              test database, app bootstrap, helpers
 │   ├── factories/            makeAgency(), makeUser(), makeProject() …
 │   └── *.e2e-spec.ts         one per module, including the cross-tenant 404 tests

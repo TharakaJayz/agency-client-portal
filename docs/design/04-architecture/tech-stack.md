@@ -37,7 +37,7 @@ One **Next.js web app**, one **NestJS API** split into feature modules, and one 
 | Database | PostgreSQL | Relational data, constraints, enums, partial indexes, citext | MySQL, MongoDB (weak fit for relational tenant data) |
 | ORM | Prisma | Typed queries, readable schema, migrations; the data dictionary maps 1:1 | TypeORM, Drizzle |
 | Background work | Direct email sending; Cloud Scheduler → internal endpoint for the nightly demo reset (ADR-011) | No extra infrastructure; works with Cloud Run scale-to-zero | @nestjs/schedule (doesn't fire when scaled to zero), BullMQ + Redis |
-| Testing | Jest + Supertest (API unit and e2e), Playwright (key user flows) | Nest's defaults, plus real browser tests of the 3 main flows | Vitest |
+| Testing | Vitest + Supertest (API unit and e2e), Playwright (key user flows) | Nest 12 defaults, plus real browser tests of the 3 main flows | Vitest |
 | Code quality | ESLint + Prettier, strict TS (`strict: true`) | Consistent code | — |
 | CI | GitHub Actions: lint, type-check, test, build | Free, standard | — |
 | Local dev | Docker Compose for PostgreSQL + RustFS (local S3) + Mailpit (email catcher) | One command to start dependencies | Installing Postgres locally |
