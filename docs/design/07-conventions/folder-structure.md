@@ -145,7 +145,7 @@ apps/web/
 │   │   ├── api.ts                       configured client from @agency/api-client (credentials, 401 → refresh → retry)
 │   │   ├── query-keys.ts
 │   │   └── utils.ts                     cn(), formatDate() …
-│   └── middleware.ts                    no session cookie → /login; wrong area for the role → redirect
+│   └── proxy.ts                         (Next 16 name for middleware) no session cookie → /login; wrong area for the role → redirect
 ├── e2e/                                 Playwright tests (onboarding, post update, client approval)
 ├── public/
 ├── next.config.ts                       rewrite /api/:path* → API_URL (ADR-003)

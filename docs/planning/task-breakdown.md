@@ -62,7 +62,7 @@ If that's too long, the easiest cuts are **M6 billing** (the simplest version: p
 | T21 | Rate limits on auth routes (`@nestjs/throttler`) + tests | api | S | 2 | 3 |
 | T22 | Web: sign up, check inbox and verify-email pages (React Hook Form + Zod, API error → form fields) | web | L | 4 | 6 |
 | T23 | Web: log in, forgot and reset password pages; API client 401 → refresh → retry; log out | web | L | 4 | 6 |
-| T24 | Web: `middleware.ts` redirects by session and role; `/app` and `/portal` shells with user menu | web | M | 3 | 4.5 |
+| T24 | Web: `proxy.ts` (Next 16 name for middleware) redirects by session and role; `/app` and `/portal` shells with user menu | web | M | 3 | 4.5 |
 
 ## M2: Workspace, team and clients (F2, F3 · US-05 to US-11)
 *Demo: the owner adds a logo, invites a staff member and a client; the client accepts and lands on an empty portal.*

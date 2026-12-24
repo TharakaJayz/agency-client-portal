@@ -5,5 +5,7 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': false
   esbuild: false
+  sharp: false
   prisma: true
   skills: false
+  unrs-resolver: false
