@@ -46,6 +46,7 @@ A short, running summary of what we've done, updated after every step. It double
 - **M0 T09 CI ✅:** `.github/workflows/ci.yml` runs on every push to `main` and every PR: install (frozen lockfile), format check, lint, typecheck, Prisma migrations on a Postgres 16 service, unit tests, API e2e tests, build, and a check that `openapi.json` and the typed client are committed up to date. Dependabot (monthly, grouped) and a PR template with the conventions checklist.
 - **M0 T10 API test setup ✅:** e2e tests always use the `agency_test` database (`test/setup/env.ts`, overridable with `TEST_DATABASE_URL`), migrated once per run (`globalSetup`), files run one at a time. Helpers: `createTestApp()` (same setup as production), `truncateAll()` (refuses any database not ending in `_test`), factories for users, agencies with owners, members, client companies and projects. New e2e tests prove the schema rules: citext emails, one pending invite per email, the client-company CHECK, the decision-note CHECK. 16 e2e tests pass locally.
 - **Build playbook started:** [docs/build-playbook.md](docs/build-playbook.md) is an ordered, reusable step-by-step guide (Phase 1 → M0 T10 so far), updated after every task.
+- **M0 T11 API deployed ✅:** live at https://agency-api-aqbhqd4duq-uk.a.run.app (`/api/health` → ok). GCP project `agency-portal-55084386` (us-east4): Artifact Registry, deployer + runtime service accounts, keyless GitHub login (Workload Identity Federation, this repo only), Secret Manager (`database-url`, `direct-url`, `jwt-access-secret`), $5 budget alert. Neon Postgres 16 (AWS us-east-1) migrated by the workflow. `deploy-api.yml` runs after green CI on `main`: migrate → build → push → deploy (min 0 / max 2) → smoke test. Setup is scripted in `infra/gcp-setup.sh`.
 
 ---
 
@@ -105,6 +106,9 @@ A short, running summary of what we've done, updated after every step. It double
 | 2026-12 | `openapi.json` is written by a script (`pnpm openapi`) and committed | The web client (T08) is generated from it, and CI can check it is current without a running server |
 | 2026-12 | Next.js 16: route protection goes in `proxy.ts` (the new name for `middleware.ts`) | Next 16 renamed the file convention; docs and T24 updated |
 | 2026-12 | `@agency/api-client` ships TypeScript source (no build step); Next compiles it via `transpilePackages` | One less build step; the package is only used by the web app |
+| 2026-12 | New GCP project `agency-portal-55084386` on the open "Firebase Payment" billing account | The old billing account was closed; a separate project keeps costs and permissions apart |
+| 2026-12 | Keyless GitHub → GCP login (Workload Identity Federation), no service-account key files | Nothing long-lived to leak; only this repository can deploy |
+| 2026-12 | Migrations run in the deploy workflow before the new image goes live | Code never runs against an older schema |
 | 2026-12 | Denied install scripts for esbuild, `skills` and `@scarf/scarf` (Swagger UI's install analytics) | pnpm 12 blocks unknown install scripts; only Prisma's are needed |
 | 2026-12 | CHECK constraints written by hand in the migration | Prisma has no syntax for them and ignores them when diffing |
 | 2026-12 | Extra indexes on foreign keys (`agency_id`, `client_company_id`) not listed in the data dictionary | Postgres doesn't index FKs automatically; cascading deletes and tenant filters need them |
@@ -143,3 +147,4 @@ A short, running summary of what we've done, updated after every step. It double
    - Generators now ship agent notes (`AGENTS.md`) saying "this version is newer than you know": read the bundled docs (`node_modules/next/dist/docs`) before writing framework code.
    - Next.js reads `rewrites()` at build time: the hosting build must have `API_URL` set, not only the runtime.
    - Make destructive test helpers check where they run (`truncateAll` refuses any database not named `*_test`).
+   - Right after creating a GCP project, permissions can take a minute to apply: a PERMISSION_DENIED on the first run usually means "wait and re-run". Make setup scripts idempotent so re-running is safe.

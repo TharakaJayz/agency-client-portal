@@ -222,13 +222,29 @@ renamed `middleware.ts` to `proxy.ts`.
 
 **Done when:** e2e tests pass locally and in CI and leave the dev database untouched.
 
-### Step 5.11 (T11): Deploy the API 🔜
+### Step 5.11 (T11): Deploy the API ✅
 
-*To be written when we do it:* GCP project, Dockerfile (multi-stage, non-root),
-Artifact Registry, Cloud Run (min 0 / max 2), Neon, Secret Manager, budget alert,
-deploy workflow.
+1. **Dockerfile** (multi-stage): build the workspace, then `pnpm deploy --prod --legacy
+   --ignore-scripts /out` for a self-contained folder; the runtime stage copies only that,
+   runs as a non-root user and listens on `$PORT`. Build and run it locally first.
+2. **Database:** Neon project in the same region family as the API; keep two strings,
+   **pooled** (the app) and **direct** (migrations).
+3. **One-time cloud setup as an idempotent script** (`infra/gcp-setup.sh`): project +
+   billing, APIs, image registry, two service accounts (deployer, runtime), keyless GitHub
+   login (Workload Identity Federation limited to the repo), secrets read from the
+   terminal, budget alert.
+4. **GitHub:** repository variables for the IDs, one secret for the migration URL.
+5. **Deploy workflow** after green CI on `main`: migrate → build → push → deploy
+   (min 0 / max 2) → smoke test. Skip it while the variables aren't set.
 
-### Step 5.12 (T12): Deploy the web app ⬜
+**Done when:** the smoke test passes and `<api-url>/api/health` returns ok from the internet.
+**Traps:**
+- `pnpm deploy` runs your `postinstall` (e.g. `prisma generate`) without dev tools: use `--ignore-scripts`.
+- A brand-new GCP project can deny permissions for a minute: wait and re-run.
+- Check the billing account is **open** (`gcloud billing accounts list`).
+- Required env vars for services you haven't built yet need placeholders, or start-up fails.
+
+### Step 5.12 (T12): Deploy the web app 🔜
 
 *To be written:* Firebase App Hosting from GitHub, `API_URL` at build time, warm-up ping.
 
