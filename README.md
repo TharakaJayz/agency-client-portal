@@ -17,6 +17,7 @@ corepack enable pnpm   # installs the pinned pnpm version
 pnpm install
 pnpm lint              # also: build, dev, typecheck, test (run through Turborepo)
 pnpm format            # Prettier (format:check in CI)
+pnpm api:client        # after changing API endpoints: regenerate openapi.json and the typed web client
 ```
 
 ### Local services

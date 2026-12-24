@@ -9,7 +9,13 @@ export class HealthController {
    * Deliberately makes no database call, so it answers instantly.
    */
   @Get()
-  @ApiOkResponse({ schema: { example: { status: 'ok' } } })
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      properties: { status: { type: 'string', enum: ['ok'] } },
+      required: ['status'],
+    },
+  })
   check(): { status: 'ok' } {
     return { status: 'ok' };
   }

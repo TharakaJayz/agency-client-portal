@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "services:up": "docker compose up -d",
-    "services:down": "docker compose down"
+    "services:down": "docker compose down",
+    "api:client": "pnpm --filter @agency/api openapi && pnpm --filter @agency/api-client generate"
   },
   "devDependencies": {
     "turbo": "^2.11.17",

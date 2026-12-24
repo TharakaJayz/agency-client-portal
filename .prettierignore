@@ -13,3 +13,4 @@ apps/api/prisma/migrations
 apps/api/openapi.json
 apps/web/.next
 apps/web/next-env.d.ts
+packages/api-client/src/schema.d.ts
