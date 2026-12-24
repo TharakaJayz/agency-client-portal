@@ -1,0 +1,244 @@
+# Build playbook: from idea to launched SaaS, step by step
+
+A reusable, ordered checklist for building a full-stack product. Each step is written
+from what actually happened on the **Agency Client Portal** (this repo), so it includes
+the commands, the "done when" check and the traps we hit.
+
+- **How to use it:** go top to bottom. Don't start a step until the previous one's
+  "done when" is true. Swap the stack choices for your own; the order still applies.
+- **Living document:** a new section is added after each step of this project.
+  Status markers: ✅ done in this project · 🔜 next · ⬜ not reached yet.
+- **Related:** [PROJECT-LOG.md](../PROJECT-LOG.md) (what happened and why, with dates) ·
+  [task-breakdown.md](planning/task-breakdown.md) (this project's task list).
+
+**Stack used here:** pnpm + Turborepo monorepo · NestJS 12 API · Next.js 16 web ·
+PostgreSQL 16 + Prisma 7 · S3 (RustFS locally) · Mailpit · Vitest + Supertest ·
+GitHub Actions · Cloud Run + Neon + Firebase App Hosting.
+
+---
+
+## Working method (applies to every step)
+
+1. **One step at a time.** Finish, review, approve, then start the next one.
+2. **Every artefact is a file in the repo:** diagrams, wireframes, decisions, plans.
+3. **Write down the decision and the reason** (PROJECT-LOG decisions table or an ADR)
+   whenever you deviate from the design.
+4. **Verify, don't assume:** run it, open it, test the one feature you depend on.
+5. **Close the loop after each task:** log entry → commit (`closes #N`) → push → CI green
+   → board card to Done.
+
+---
+
+## Phase 1: Idea ✅
+
+- [ ] One-paragraph pitch: who it's for, the problem, what it replaces (email threads, spreadsheets...).
+- [ ] The roles (here: Owner, Staff, Client) and who pays (here: the agency, never its clients).
+
+**Done when:** you can explain the product and its users in 30 seconds.
+
+## Phase 2: MVP scope ✅
+
+1. Brainstorm every feature (we had 38).
+2. Sort them: **Must / Nice-to-have / Later**.
+3. Group the musts into **5–7 core features**.
+4. Write user stories with acceptance criteria (US-01 … US-26).
+5. Write a **"Not building"** list. It protects the scope later.
+6. Freeze the scope.
+
+**Done when:** the scope doc is frozen and every must-have has a story.
+**Output here:** [Phase-2-MVP-Scope.md](planning/Phase-2-MVP-Scope.md)
+
+## Phase 3: Design before you build ✅
+
+Do these in this order: each one feeds the next.
+
+| Step | Output | Tips |
+| --- | --- | --- |
+| 1. User flows | `.drawio`, one page per flow, swimlanes per role | Include error paths and decision diamonds |
+| 2. Wireframes | Clickable low-fi HTML, one shared CSS, greys only | Add a story → screen coverage table; include email screens |
+| 3. ER diagram + data dictionary | Generate both from one schema definition | Tenant key on every tenant table; tokens stored as hashes |
+| 4. Architecture + tech stack | System view + inside-the-API view | Modular monolith unless you have a real reason not to |
+| 5. Key decisions (ADRs) | Context, decision, why, alternatives, consequences | Check free-tier limits on official pages; look for platform catches (scale-to-zero kills in-process cron) |
+| 6. API contract | Conventions, shared types, one table per module | Machine-readable error codes; story → endpoint table |
+| 7. Folder structure + conventions | Repo tree, module shape, route map, `.env.example`, PR checklist | Enforce what you can with lint and CI |
+| 8. Review + sign-off | Traceability: every story → flow/screen, entity, endpoint | |
+
+**Done when:** you could hand the design pack to another developer.
+**Output here:** [docs/design/](design/README.md)
+
+## Phase 4: Plan the work ✅
+
+1. Break the work into **2–4 hour tasks**, grouped into **milestones that each end in a demo**.
+2. Estimate, then add **+50%**.
+3. Map every story to tasks (coverage table).
+4. Count tests inside each task, not as a separate phase.
+5. Create the board: GitHub Issues + Milestones + Projects via the `gh` CLI
+   (`gh auth refresh -s project` first). One issue per task, with a "Done when" checklist.
+6. Create the repo with a clean first commit (README, `.gitignore`, docs). Use the GitHub
+   **no-reply email** set repo-locally if the repo is public.
+
+**Done when:** you know exactly what to do in the next session.
+**Output here:** [task-breakdown.md](planning/task-breakdown.md), GitHub board.
+
+---
+
+## Phase 5: Build. Milestone M0, Foundations
+
+The goal of M0: an empty but production-shaped app (both apps run, tests and CI work,
+deployed). No features yet.
+
+### Step 5.1 (T01): Monorepo init ✅
+
+1. `corepack enable pnpm`, then a root `package.json` with `"private": true`,
+   `"packageManager": "pnpm@<version>"` and `engines.node`.
+2. `pnpm-workspace.yaml` listing `apps/*` and `packages/*`.
+3. `pnpm add -D turbo -w` and `turbo.json` tasks: `build` (`dependsOn: ["^build"]`,
+   `outputs`), `lint`, `typecheck`, `test`, `dev` (`cache: false`, `persistent: true`).
+4. Root scripts that call `turbo run <task>`.
+5. `.nvmrc`, `.editorconfig`, `.gitignore`.
+
+**Done when:** `pnpm lint` runs through Turbo with no errors.
+**Trap:** after moving docs, check every markdown link (a small shell loop does it).
+
+### Step 5.2 (T02): Shared config package ✅
+
+1. `packages/config` exporting `tsconfig.base.json`, an ESLint flat config and a
+   Prettier config. Leave `module` / `moduleResolution` to each app.
+2. Strict TypeScript + `noUncheckedIndexedAccess`; ESLint: typescript-eslint strict,
+   no `any`, sorted imports, no import cycles, Prettier config last.
+3. Root `prettier.config.mjs` re-exports it; `format` / `format:check` scripts.
+4. Prettier ignores hand-written docs (`docs/`, `*.md`) to avoid noisy diffs.
+
+**Done when:** a throwaway file with an `any` and bad imports fails lint.
+**Trap:** the newest ESLint / TypeScript may not be supported by plugins yet. Run
+`pnpm peers check` and pin (here: ESLint 9, TS 5.9).
+
+### Step 5.3 (T03): Local services with Docker Compose ✅
+
+1. `docker-compose.yml`: Postgres (named volume, healthcheck, init script that creates a
+   second `*_test` database), an S3 stand-in plus a one-shot setup job (bucket + CORS),
+   and an email catcher (Mailpit).
+2. `services:up` / `services:down` scripts; a table of ports and logins in the README.
+
+**Done when:** a wipe and restart (`docker compose down -v`, then `up`) gives both
+databases, the bucket and the inbox.
+**Traps:**
+- Pull every image early: free images can disappear (MinIO's did, so we used RustFS).
+- Test the one feature you rely on (here: presigned POST with a size limit), not just "it starts".
+- Check host ports are free first (`nc -z localhost 5432`); we moved Postgres to 5433.
+
+### Step 5.4 (T04): API scaffold (NestJS) ✅
+
+1. `pnpm dlx @nestjs/cli new api --directory apps/api --package-manager pnpm --skip-git --skip-install --strict`.
+2. **Read what it generated** and remove what the design didn't ask for (here: built-in
+   telemetry, oxlint, a deploy tool). Point lint and tsconfig at the shared config.
+3. One `configureApp(app)` function for global settings (`/api` prefix, helmet,
+   cookie-parser, `ValidationPipe` with `whitelist` + `forbidNonWhitelisted` +
+   `transform`). Both `main.ts` and the tests call it.
+4. Env validation at start-up (Zod schema); `.env.example` matching the Docker services.
+5. Structured logs (pino) with credentials redacted.
+6. `GET /api/health` (no database call) + an e2e test.
+
+**Done when:** the app starts, `/api/health` returns `{ "status": "ok" }`, and a bad env
+value stops start-up with a clear message.
+**Traps:**
+- Never `import type` an injected class: Nest's DI needs the real import. Turn off
+  `consistent-type-imports` for the API.
+- Allow empty decorated classes (Nest modules) in ESLint.
+- Another local app may already own your port (a Firebase emulator had 4000).
+
+### Step 5.5 (T05): Database schema and first migration ✅
+
+1. Translate the data dictionary into `schema.prisma`: PascalCase models, camelCase
+   fields, snake_case tables/columns via `@@map` / `@map`, uuid ids, explicit `onDelete`,
+   a comment on every index saying which query it serves.
+2. `prisma.config.ts` holds the connection URL (Prisma 7); migrations use the direct URL.
+3. `prisma migrate dev --create-only --name init` → add what the schema can't express
+   (CHECK constraints) by hand → `prisma migrate dev`.
+4. Drift check: run `migrate dev --create-only` again and expect an empty migration.
+5. A `PrismaService` provider (Prisma 7 needs a driver adapter, here `@prisma/adapter-pg`)
+   in a global module; generate the client on install (`postinstall`).
+
+**Done when:** all tables exist, the CHECKs are in place, and there's no drift.
+**Traps:**
+- CLI and client versions must match (npm's "latest" tags differed).
+- pnpm 12 blocks install scripts: approve only the ones you need (Prisma's), deny the rest.
+- Add indexes on foreign keys: Postgres doesn't create them.
+
+### Step 5.6 (T06): Error format, validation, pagination, API docs ✅
+
+1. `AppException(status, code, message, details)` + one list of error codes.
+2. A global filter: every error → `{ statusCode, code, message, details }`; ORM errors
+   mapped (unique → 409, not found → 404); unknown errors → generic 500, details only in logs.
+3. Validation → `422 VALIDATION_FAILED` with per-field details; trim body strings.
+4. `PageQueryDto` (`page`, `pageSize`, max 100) and `Page<T>`.
+5. Swagger at `/api/docs` (not in production) and a script that writes `openapi.json`.
+
+**Done when:** e2e tests prove the error shapes, unknown fields are rejected and page size is capped.
+
+### Step 5.7 (T07): Web scaffold (Next.js) ✅
+
+1. `pnpm dlx create-next-app@latest web --ts --tailwind --app --src-dir --use-pnpm --skip-install --no-eslint --disable-git --yes`.
+2. Delete any nested `pnpm-workspace.yaml` it creates (merge its settings into the root one).
+3. Shared tsconfig + ESLint, plus Next and React Hooks rules.
+4. shadcn/ui init; a client `Providers` component (TanStack Query, toasts) in the root layout.
+5. Route shells: public pages, the signed-in area(s), `not-found`, `error`.
+
+**Done when:** `pnpm build` passes and every shell renders.
+**Traps:** read the framework's bundled docs first (`node_modules/next/dist/docs`); Next 16
+renamed `middleware.ts` to `proxy.ts`.
+
+### Step 5.8 (T08): Typed API client ✅
+
+1. A package that runs `openapi-typescript` on `openapi.json` and wraps `openapi-fetch`
+   (`credentials: 'include'`).
+2. A root `api:client` script that regenerates the document and the types.
+3. Web: one `lib/api.ts` (same origin in the browser, `API_URL` on the server) and a
+   rewrite `/api/*` → the API, so cookies are first-party.
+
+**Done when:** `<web>/api/health` reaches the API through the rewrite.
+**Trap:** Next reads `rewrites()` at **build** time: the hosting build needs `API_URL`.
+
+### Step 5.9 (T09): Continuous integration ✅
+
+1. One workflow on push to `main` and on PRs: frozen install → format check → lint →
+   typecheck → migrations on a Postgres service → unit tests → e2e tests → build →
+   "generated client is up to date" (`git diff --exit-code`).
+2. Put every env var the API validates in the workflow (test values only).
+3. Dependabot (monthly, grouped) and a PR template with the review checklist.
+
+**Done when:** the first run on GitHub is green.
+**Traps:**
+- Run the exact CI steps locally before pushing.
+- Dependabot opens many PRs at once: don't merge major bumps blindly (check peer support).
+
+### Step 5.10 (T10): API test setup ✅
+
+1. E2e tests always point at the `*_test` database (a vitest `setupFiles` entry sets the URL).
+2. Migrate the test database once per run (`globalSetup`); run files one at a time.
+3. Helpers: `createTestApp()` (same setup as production), `truncateAll()` that **refuses
+   any database not named `*_test`**, and factories with overrides and unique counters.
+4. Tests that prove the database rules (unique, partial unique, CHECKs).
+
+**Done when:** e2e tests pass locally and in CI and leave the dev database untouched.
+
+### Step 5.11 (T11): Deploy the API 🔜
+
+*To be written when we do it:* GCP project, Dockerfile (multi-stage, non-root),
+Artifact Registry, Cloud Run (min 0 / max 2), Neon, Secret Manager, budget alert,
+deploy workflow.
+
+### Step 5.12 (T12): Deploy the web app ⬜
+
+*To be written:* Firebase App Hosting from GitHub, `API_URL` at build time, warm-up ping.
+
+---
+
+## Later milestones ⬜
+
+Sections are added as each one is built:
+
+- **M1 Accounts and sign-in:** hashing utils, mail, sign-up, verify, login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
+- **M2 Workspace, team and clients:** storage (presigned uploads), workspace settings, client companies, invites, members.
+- **M3 Projects** · **M4 Updates, files and approvals** · **M5 Dashboards and demo** ·
+  **M6 Billing and plan limits** · **M7 Launch polish**.
