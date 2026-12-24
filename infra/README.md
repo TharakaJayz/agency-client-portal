@@ -66,4 +66,3 @@ so check the email if one arrives.
 
 - **S3** bucket and keys: T25
 - **Gmail SMTP** password: T14
-- **`WEB_URL`**: after the web app is deployed (T12)

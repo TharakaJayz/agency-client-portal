@@ -244,9 +244,24 @@ renamed `middleware.ts` to `proxy.ts`.
 - Check the billing account is **open** (`gcloud billing accounts list`).
 - Required env vars for services you haven't built yet need placeholders, or start-up fails.
 
-### Step 5.12 (T12): Deploy the web app 🔜
+### Step 5.12 (T12): Deploy the web app ✅
 
-*To be written:* Firebase App Hosting from GitHub, `API_URL` at build time, warm-up ping.
+1. Add Firebase to the **same** GCP project as the API (`firebase projects:addfirebase <id>`).
+2. Commit `apps/web/apphosting.yaml`: `API_URL` with availability **BUILD and RUNTIME**
+   (rewrites are read at build time), `runConfig` min 0 / max 2. Leave the console's
+   environment and secrets fields empty: the file is the source of truth.
+3. Add a warm-up ping on the landing page (`fetch('/api/health')`) for scale-to-zero backends.
+4. In the console: App Hosting → create backend, same region as the API, connect GitHub
+   (install the app on **this repo only**), root directory `apps/web`, branch `main`,
+   automatic rollouts on, **Finish and Deploy**.
+5. Put the site URL into the API's `WEB_URL` and redeploy the API.
+
+**Done when:** the site loads and `<site>/api/health` returns the API's response.
+**Notes:** App Hosting built the pnpm monorepo (workspace package outside the root dir)
+with no extra settings. The GitHub token warning about "bot accounts" matters for
+teams, not for a solo project.
+
+**M0 complete:** both apps deployed, CI and automatic deploys on every push to `main`.
 
 ---
 
