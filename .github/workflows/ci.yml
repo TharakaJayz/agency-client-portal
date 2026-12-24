@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: agency_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d agency_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # The API validates these at start-up. Only test values: no real secrets in CI.
+    env:
+      NODE_ENV: test
+      WEB_URL: http://localhost:3000
+      DATABASE_URL: postgresql://app:app@localhost:5432/agency_test
+      DIRECT_URL: postgresql://app:app@localhost:5432/agency_test
+      TEST_DATABASE_URL: postgresql://app:app@localhost:5432/agency_test
+      JWT_ACCESS_SECRET: ci-only-secret-not-used-anywhere-else-000
+      S3_REGION: us-east-1
+      S3_BUCKET: agency-portal-test
+      S3_ENDPOINT: http://localhost:9000
+      S3_FORCE_PATH_STYLE: 'true'
+      S3_ACCESS_KEY_ID: test
+      S3_SECRET_ACCESS_KEY: test
+      SMTP_HOST: localhost
+      SMTP_PORT: '1025'
+      MAIL_FROM: Agency Portal <noreply@example.com>
+      DEMO_ENABLED: 'false'
+      API_URL: http://localhost:4000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm (version pinned in package.json)
+        run: corepack enable pnpm
+
+      - name: Find the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: Install dependencies (also generates the Prisma client)
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Apply database migrations
+        run: pnpm --filter @agency/api exec prisma migrate deploy
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: API e2e tests
+        run: pnpm --filter @agency/api test:e2e
+
+      - name: Build
+        run: pnpm build
+
+      - name: OpenAPI document and typed client are up to date
+        run: |
+          pnpm api:client
+          git diff --exit-code -- apps/api/openapi.json packages/api-client/src/schema.d.ts \
+            || (echo "::error::Run 'pnpm api:client' and commit the result." && exit 1)
