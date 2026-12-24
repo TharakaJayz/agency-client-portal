@@ -2,6 +2,7 @@ import base from '@agency/config/eslint';
 
 export default [
   ...base,
+  { ignores: ['src/generated/**'] },
   {
     rules: {
       // NestJS injects dependencies using constructor parameter types, which

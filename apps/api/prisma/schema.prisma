@@ -1,0 +1,403 @@
+// Prisma schema for the Agency Client Portal.
+// Source of truth for the design: docs/design/03-data-model/data-dictionary.md
+// Naming: models PascalCase, fields camelCase, tables and columns snake_case via @@map / @map.
+// CHECK constraints live in the migration SQL (Prisma can't express them).
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes", "postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [citext]
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  OWNER
+  STAFF
+  CLIENT
+
+  @@map("role")
+}
+
+enum Plan {
+  FREE
+  PRO
+
+  @@map("plan")
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  IN_REVIEW
+  COMPLETED
+
+  @@map("project_status")
+}
+
+enum ApprovalStatus {
+  NONE
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+
+  @@map("approval_status")
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+
+  @@map("auth_token_type")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+
+  @@map("subscription_status")
+}
+
+// ---------------------------------------------------------------------------
+// Accounts and sign-in: User, AuthToken, RefreshToken
+// ---------------------------------------------------------------------------
+
+/// A person who can log in. Global (not tenant-owned).
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Unique: log in by email (citext = case-insensitive)
+  email           String    @unique @db.Citext
+  name            String    @db.VarChar(100)
+  passwordHash    String    @map("password_hash")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  authTokens      AuthToken[]
+  refreshTokens   RefreshToken[]
+  membership      Membership?
+  invitesSent     Invite[]            @relation("InvitedBy")
+  projectsCreated Project[]           @relation("ProjectCreatedBy")
+  assignments     ProjectAssignment[]
+  updatesAuthored Update[]            @relation("UpdateAuthor")
+  updatesDecided  Update[]            @relation("UpdateDecidedBy")
+  comments        Comment[]
+  filesUploaded   File[]
+
+  @@map("users")
+}
+
+/// Single-use links sent by email: email verification and password reset.
+model AuthToken {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  type      AuthTokenType
+  /// Unique: look up the link by the hash of its token
+  tokenHash String        @unique @map("token_hash")
+  expiresAt DateTime      @map("expires_at") @db.Timestamptz
+  usedAt    DateTime?     @map("used_at") @db.Timestamptz
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Invalidate older tokens of the same type for a user
+  @@index([userId, type])
+  @@map("auth_tokens")
+}
+
+/// Login sessions (rotating refresh tokens).
+model RefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// Unique: find the session from the cookie's hash
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Revoke all sessions of a user (logout everywhere, reset, member removed)
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// Agency workspace and team: Agency, Membership, Invite
+// ---------------------------------------------------------------------------
+
+/// The tenant. Everything a customer owns belongs to one agency.
+model Agency {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String   @db.VarChar(100)
+  logoKey          String?  @map("logo_key")
+  /// Changed only by the Stripe webhook
+  plan             Plan     @default(FREE)
+  /// Unique: match Stripe webhooks to the agency
+  stripeCustomerId String?  @unique @map("stripe_customer_id")
+  isDemo           Boolean  @default(false) @map("is_demo")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  memberships     Membership[]
+  invites         Invite[]
+  subscription    Subscription?
+  clientCompanies ClientCompany[]
+  projects        Project[]
+  assignments     ProjectAssignment[]
+  updates         Update[]
+  comments        Comment[]
+  files           File[]
+
+  @@map("agencies")
+}
+
+/// Links a user to an agency with a role. MVP: one membership per user.
+model Membership {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId        String   @map("agency_id") @db.Uuid
+  /// Unique: one agency per account (MVP decision)
+  userId          String   @unique @map("user_id") @db.Uuid
+  role            Role
+  /// Required when role = CLIENT, otherwise NULL (CHECK in migration)
+  clientCompanyId String?  @map("client_company_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  agency        Agency         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientCompany ClientCompany? @relation(fields: [clientCompanyId], references: [id], onDelete: Restrict)
+
+  // Team page; find staff to notify
+  @@index([agencyId, role])
+  // Client users of a company
+  @@index([clientCompanyId])
+  @@map("memberships")
+}
+
+/// A pending invitation to join an agency as Staff or Client.
+model Invite {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId        String    @map("agency_id") @db.Uuid
+  email           String    @db.Citext
+  /// STAFF or CLIENT only (CHECK in migration)
+  role            Role
+  /// Required when role = CLIENT (CHECK in migration)
+  clientCompanyId String?   @map("client_company_id") @db.Uuid
+  /// Unique: look up the link. Resend = new token and new expiry
+  tokenHash       String    @unique @map("token_hash")
+  invitedById     String    @map("invited_by_id") @db.Uuid
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz
+  acceptedAt      DateTime? @map("accepted_at") @db.Timestamptz
+  cancelledAt     DateTime? @map("cancelled_at") @db.Timestamptz
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  agency        Agency         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  clientCompany ClientCompany? @relation(fields: [clientCompanyId], references: [id], onDelete: Cascade)
+  invitedBy     User           @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  // Only one pending invite per email in an agency
+  @@unique([agencyId, email], map: "invites_one_pending_per_email", where: raw("accepted_at IS NULL AND cancelled_at IS NULL"))
+  // Pending invites list on the team page
+  @@index([agencyId, createdAt])
+  @@map("invites")
+}
+
+// ---------------------------------------------------------------------------
+// Billing: Subscription, StripeEvent
+// ---------------------------------------------------------------------------
+
+/// Copy of the agency's Stripe subscription. Written only by webhooks.
+model Subscription {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Unique: one subscription per agency
+  agencyId             String             @unique @map("agency_id") @db.Uuid
+  /// Unique: match Stripe webhooks
+  stripeSubscriptionId String             @unique @map("stripe_subscription_id")
+  stripePriceId        String             @map("stripe_price_id")
+  status               SubscriptionStatus
+  currentPeriodEnd     DateTime           @map("current_period_end") @db.Timestamptz
+  cancelAtPeriodEnd    Boolean            @default(false) @map("cancel_at_period_end")
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+/// Stripe webhook events already handled (idempotency).
+model StripeEvent {
+  /// Stripe event id (evt_...)
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz
+
+  @@map("stripe_events")
+}
+
+// ---------------------------------------------------------------------------
+// Clients and projects: ClientCompany, Project, ProjectAssignment
+// ---------------------------------------------------------------------------
+
+/// A customer of the agency. Groups client users and projects.
+model ClientCompany {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId  String   @map("agency_id") @db.Uuid
+  name      String   @db.VarChar(120)
+  website   String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  agency      Agency       @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  invites     Invite[]
+  projects    Project[]
+
+  // No duplicate client names in one agency (also serves the clients list)
+  @@unique([agencyId, name])
+  @@map("client_companies")
+}
+
+/// A piece of work for one client company.
+model Project {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId        String        @map("agency_id") @db.Uuid
+  clientCompanyId String        @map("client_company_id") @db.Uuid
+  name            String        @db.VarChar(150)
+  description     String?
+  status          ProjectStatus @default(NOT_STARTED)
+  dueDate         DateTime?     @map("due_date") @db.Date
+  /// Archived = read-only, hidden by default
+  archivedAt      DateTime?     @map("archived_at") @db.Timestamptz
+  createdById     String        @map("created_by_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  agency        Agency              @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  clientCompany ClientCompany       @relation(fields: [clientCompanyId], references: [id], onDelete: Restrict)
+  createdBy     User                @relation("ProjectCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  assignments   ProjectAssignment[]
+  updates       Update[]
+  files         File[]
+
+  // Project list and filters; plan-limit count of non-archived projects
+  @@index([agencyId, archivedAt, status])
+  // A client company's projects (client portal)
+  @@index([clientCompanyId])
+  @@map("projects")
+}
+
+/// Which staff are assigned to which project (many-to-many).
+model ProjectAssignment {
+  projectId  String   @map("project_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  agencyId   String   @map("agency_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agency  Agency  @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+
+  // No double assignment
+  @@id([projectId, userId])
+  // "My projects first" for a staff member
+  @@index([userId])
+  @@index([agencyId])
+  @@map("project_assignments")
+}
+
+// ---------------------------------------------------------------------------
+// Updates, comments and files: Update, Comment, File
+// ---------------------------------------------------------------------------
+
+/// A progress post on a project. Holds the approval request and the decision.
+model Update {
+  id                  String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId            String         @map("agency_id") @db.Uuid
+  projectId           String         @map("project_id") @db.Uuid
+  authorId            String         @map("author_id") @db.Uuid
+  title               String         @db.VarChar(150)
+  body                String
+  approvalStatus      ApprovalStatus @default(NONE) @map("approval_status")
+  approvalRequestedAt DateTime?      @map("approval_requested_at") @db.Timestamptz
+  /// The client user who decided (set together with decidedAt)
+  decidedById         String?        @map("decided_by_id") @db.Uuid
+  decidedAt           DateTime?      @map("decided_at") @db.Timestamptz
+  /// Required when CHANGES_REQUESTED (CHECK in migration)
+  decisionNote        String?        @map("decision_note")
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  agency    Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author    User      @relation("UpdateAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  decidedBy User?     @relation("UpdateDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  comments  Comment[]
+  files     File[]
+
+  // Project feed, newest first
+  @@index([projectId, createdAt(sort: Desc)])
+  // Dashboards: waiting for approval / changes requested
+  @@index([agencyId, approvalStatus])
+  @@map("updates")
+}
+
+/// A comment on an update, by staff or a client.
+model Comment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId  String   @map("agency_id") @db.Uuid
+  updateId  String   @map("update_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  update Update @relation(fields: [updateId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  // Comments of an update, in order
+  @@index([updateId, createdAt])
+  @@index([agencyId])
+  @@map("comments")
+}
+
+/// A file in object storage, attached to an update (and so to a project).
+model File {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId     String   @map("agency_id") @db.Uuid
+  projectId    String   @map("project_id") @db.Uuid
+  /// The update it was posted with (NULL until attached)
+  updateId     String?  @map("update_id") @db.Uuid
+  uploadedById String   @map("uploaded_by_id") @db.Uuid
+  fileName     String   @map("file_name") @db.VarChar(255)
+  mimeType     String   @map("mime_type") @db.VarChar(100)
+  /// At most 20 MB (CHECK in migration)
+  sizeBytes    Int      @map("size_bytes")
+  /// Unique: private path in storage; downloads use short-lived signed URLs
+  storageKey   String   @unique @map("storage_key")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  agency     Agency  @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  update     Update? @relation(fields: [updateId], references: [id], onDelete: SetNull)
+  uploadedBy User    @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  // Files tab, newest first
+  @@index([projectId, createdAt(sort: Desc)])
+  // Files of an update
+  @@index([updateId])
+  @@index([agencyId])
+  @@map("files")
+}

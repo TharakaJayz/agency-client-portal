@@ -8,3 +8,5 @@ pnpm-lock.yaml
 docs/design/02-wireframes
 docs
 *.md
+apps/api/src/generated
+apps/api/prisma/migrations

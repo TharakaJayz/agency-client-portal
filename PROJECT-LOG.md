@@ -39,6 +39,7 @@ A short, running summary of what we've done, updated after every step. It double
 - **M0 T02 shared config ✅:** `packages/config` (`@agency/config`) exports `tsconfig.base.json` (strict + `noUncheckedIndexedAccess`), a Prettier config and an ESLint flat config (typescript-eslint strict, no `any`, sorted imports, no import cycles, Prettier last). Root `prettier.config.mjs` re-exports it; `pnpm format` / `format:check` added. Rules proven on a throwaway bad file.
 - **M0 T03 Docker services ✅:** `docker-compose.yml` runs Postgres 16 (databases `agency` + `agency_test` via an init script, healthcheck, named volume), an S3 stand-in with a one-shot setup job that creates the bucket and CORS rule, and Mailpit. `pnpm services:up/down` added. Verified: both databases exist, presigned POST works and rejects over-size uploads, CORS preflight answers.
 - **M0 T04 NestJS scaffold ✅:** `apps/api` (`@agency/api`, NestJS 12 on Express, ESM) extends the shared tsconfig and ESLint. `main.ts` + `app.setup.ts` apply the `/api` prefix, helmet, cookie-parser and a global `ValidationPipe` (shared with the e2e tests). `ConfigModule` validates every env var with Zod at start-up (`.env.example` matches the Docker services). `nestjs-pino` gives structured logs with credentials redacted. `GET /api/health` returns `{ status: "ok" }`. Vitest unit + e2e tests pass. Removed the CLI's default Observe telemetry, oxlint and mau.
+- **M0 T05 Prisma schema ✅:** all 14 tables and 6 enums in `apps/api/prisma/schema.prisma` (snake_case via `@@map`/`@map`, uuid ids, `citext` emails, `DESC` indexes, the partial unique index on pending invites) plus hand-written CHECK constraints in the `init` migration. Applied to the local database; a second `migrate dev` shows no drift. `PrismaService` (Prisma 7 + `@prisma/adapter-pg`) is a global Nest provider; the client is generated into `src/generated` (git-ignored) on install. Note: done by Claude at the user's request, although the learning guide marks T05 as hand-code.
 
 ---
 
@@ -94,6 +95,9 @@ A short, running summary of what we've done, updated after every step. It double
 | 2026-12 | ESLint 9 + TypeScript 5.9 (not the newest 10 / 7) | `eslint-plugin-import` and `typescript-eslint` don't support ESLint 10 or TS 7 yet (pnpm peer check) |
 | 2026-12 | Local S3 stand-in is RustFS, not MinIO | MinIO's free Docker images are gone from Docker Hub and quay.io; RustFS passed a presigned-POST size-limit test |
 | 2026-12 | API tests use Vitest (not Jest); API lint uses the shared ESLint (not the CLI's oxlint) | Vitest is Nest 12's default and works with ESM; one lint ruleset for the whole repo |
+| 2026-12 | Prisma 7.10 with the `partialIndexes` and `postgresqlExtensions` preview features | The whole data dictionary (citext, partial unique index) fits in the schema, so Migrate doesn't fight hand-written SQL |
+| 2026-12 | CHECK constraints written by hand in the migration | Prisma has no syntax for them and ignores them when diffing |
+| 2026-12 | Extra indexes on foreign keys (`agency_id`, `client_company_id`) not listed in the data dictionary | Postgres doesn't index FKs automatically; cascading deletes and tenant filters need them |
 | 2026-12 | Env validation with Zod (not class-validator) | Less boilerplate; Zod is already planned for the web forms |
 | 2026-12 | `consistent-type-imports` is off for `apps/api` | `import type` on an injected class silently breaks NestJS dependency injection |
 | 2026-12 | NestJS is written by Claude for now; user keeps a local, uncommitted `docs/learning/nestjs-concepts.md` | User wants to move forward and learn the framework later |
@@ -125,3 +129,4 @@ A short, running summary of what we've done, updated after every step. It double
    - Before choosing a tool in a design, pull its Docker image early: free images can disappear (MinIO). Test the one feature you depend on (here: presigned POST size limit), not just "it starts". Check host ports are free (`nc -z localhost <port>`).
    - New framework versions change the defaults (Nest 12: ESM, Vitest, oxlint, built-in telemetry). Read the generated files before building on them and remove what the design didn't ask for.
    - Put app-wide setup in one function (`configureApp`) that both `main.ts` and the e2e tests call, so tests run the app the way production does.
+   - Prisma: create the first migration with `--create-only`, add what the schema can't express (CHECKs), then apply; run `migrate dev --create-only` again and expect an empty migration (no drift).
