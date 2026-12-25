@@ -1,0 +1,24 @@
+# Firebase App Hosting settings for the web app (T12).
+# Docs: https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  # Scale to zero when idle and cap the cost, like the API (ADR-007)
+  minInstances: 0
+  maxInstances: 2
+  cpu: 1
+  memoryMiB: 512
+  concurrency: 80
+
+env:
+  # Where /api/* is forwarded (next.config.ts rewrites) and where server components
+  # call the API. Next reads rewrites at BUILD time, so it must exist for the build too.
+  - variable: API_URL
+    value: https://agency-api-aqbhqd4duq-uk.a.run.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_APP_NAME
+    value: Agency Portal
+    availability:
+      - BUILD
+      - RUNTIME
