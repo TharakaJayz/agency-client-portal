@@ -118,7 +118,7 @@ Short rules so the code stays consistent. Most are enforced automatically by ESL
 | Environment | Where | Config source |
 | --- | --- | --- |
 | `local` | Your laptop + Docker Compose | `apps/*/.env` (git-ignored, copied from `.env.example`) |
-| `test` | CI and local e2e | `.env.test` with the `test` database; no real email or S3 (Mailpit / RustFS in CI) |
+| `test` | CI and local e2e | `apps/api/test/setup/env.ts` points the app at `agency_test` (override with `TEST_DATABASE_URL`); CI sets every variable in `ci.yml`. No real email or S3 |
 | `production` | App Hosting + Cloud Run | Google Secret Manager → environment variables (ADR-013) |
 
 No staging environment for the MVP. Pull requests are checked by CI only.

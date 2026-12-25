@@ -43,5 +43,6 @@ The monorepo layout: `apps/` for the deployable apps (web, api) and `packages/` 
 | Design pack (flows, wireframes, ER, architecture, decisions, API, conventions) | [docs/design/](docs/design/README.md) |
 | Task breakdown and milestones | [docs/planning/task-breakdown.md](docs/planning/task-breakdown.md) |
 | Progress log | [PROJECT-LOG.md](PROJECT-LOG.md) |
+| Step-by-step build playbook (reusable) | [docs/build-playbook.md](docs/build-playbook.md) |
 
 Open [docs/design/02-wireframes/index.html](docs/design/02-wireframes/index.html) in a browser to click through the wireframes.

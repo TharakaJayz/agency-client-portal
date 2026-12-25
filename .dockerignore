@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+.git
+docs
+apps/web
+apps/api/src/generated
+*.md
+!apps/api/README.md
