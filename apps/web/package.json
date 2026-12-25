@@ -26,14 +26,14 @@
   "devDependencies": {
     "@agency/config": "workspace:*",
     "@next/eslint-plugin-next": "^16.5.3",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "globals": "^17.15.0",
-    "tailwindcss": "4.3.3",
+    "globals": "^17.15.1",
+    "tailwindcss": "4.3.5",
     "typescript": "^5"
   }
 }
