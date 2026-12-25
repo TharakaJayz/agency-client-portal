@@ -265,11 +265,45 @@ teams, not for a solo project.
 
 ---
 
+## Milestone M1: Accounts and sign-in 🔜
+
+From here on, every task is one branch → PR → green CI → squash merge.
+
+### Step 5.13 (T13): Hashing and token utilities ✅
+
+1. Write the unit tests first, then pure functions with no framework or database code.
+2. **Passwords:** argon2id (19 MiB, 2 iterations, parallelism 1). Verifying returns false for a malformed hash.
+3. **Tokens** (sessions, email links): 32 random bytes as base64url; store only the SHA-256 hash.
+4. **Constant-time compare** for places where your own code compares two secrets.
+
+**Done when:** the tests cover wrong passwords, malformed hashes, unique tokens and unequal lengths.
+**Traps:**
+- `timingSafeEqual` throws on different lengths: check the byte length first.
+- `Algorithm` in `@node-rs/argon2` is a const enum, which `isolatedModules` can't import: rely on the default and test for the `$argon2id$` prefix.
+- Untracking a file with `git rm --cached` still deletes it from disk when you next switch to and pull a branch that tracked it: keep a copy first.
+
+### Step 5.14 (T14): Mail module and email templates ✅
+
+1. **Contract:** an abstract class `MailSender` with one `send` method. Features never import the mail library.
+2. **Adapter:** `SmtpMailSender` (Nodemailer). TLS only on port 465, login only when both user and password are set, 10-second timeouts.
+3. **`NotificationsService`:** builds the link from `WEB_URL`, picks the template, and logs a failure without throwing.
+4. **Templates:** HTML plus plain text, with every value escaped.
+5. **Tests:** a mocked transport for unit tests, and an e2e test that sends to Mailpit and reads the email back (Mailpit is also a CI service).
+6. **Production:** a Gmail account with 2-Step Verification and an app password, stored by `infra/mail-secrets.sh` before the deploy that needs it.
+
+**Done when:** both emails show up correctly in Mailpit and all three mail secrets exist.
+**Traps:**
+- Nodemailer's default timeouts are minutes long: a stuck mail server would hang the request.
+- Never log the link or token, and keep the sender address out of a public repo.
+- Force the test environment to Mailpit, so tests can't email real people.
+
+---
+
 ## Later milestones ⬜
 
 Sections are added as each one is built:
 
-- **M1 Accounts and sign-in:** hashing utils, mail, sign-up, verify, login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
+- **M1 Accounts and sign-in (rest):** sign-up, verify, login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
 - **M2 Workspace, team and clients:** storage (presigned uploads), workspace settings, client companies, invites, members.
 - **M3 Projects** · **M4 Updates, files and approvals** · **M5 Dashboards and demo** ·
   **M6 Billing and plan limits** · **M7 Launch polish**.
