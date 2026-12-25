@@ -282,7 +282,20 @@ From here on, every task is one branch → PR → green CI → squash merge.
 - `Algorithm` in `@node-rs/argon2` is a const enum, which `isolatedModules` can't import: rely on the default and test for the `$argon2id$` prefix.
 - Untracking a file with `git rm --cached` still deletes it from disk when you next switch to and pull a branch that tracked it: keep a copy first.
 
-### Step 5.14 (T14): Mail module and email templates 🔜
+### Step 5.14 (T14): Mail module and email templates ✅
+
+1. **Contract:** an abstract class `MailSender` with one `send` method. Features never import the mail library.
+2. **Adapter:** `SmtpMailSender` (Nodemailer). TLS only on port 465, login only when both user and password are set, 10-second timeouts.
+3. **`NotificationsService`:** builds the link from `WEB_URL`, picks the template, and logs a failure without throwing.
+4. **Templates:** HTML plus plain text, with every value escaped.
+5. **Tests:** a mocked transport for unit tests, and an e2e test that sends to Mailpit and reads the email back (Mailpit is also a CI service).
+6. **Production:** a Gmail account with 2-Step Verification and an app password, stored by `infra/mail-secrets.sh` before the deploy that needs it.
+
+**Done when:** both emails show up correctly in Mailpit and all three mail secrets exist.
+**Traps:**
+- Nodemailer's default timeouts are minutes long: a stuck mail server would hang the request.
+- Never log the link or token, and keep the sender address out of a public repo.
+- Force the test environment to Mailpit, so tests can't email real people.
 
 ---
 

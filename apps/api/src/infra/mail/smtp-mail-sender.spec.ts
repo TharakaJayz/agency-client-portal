@@ -83,6 +83,18 @@ describe('SmtpMailSender', () => {
     );
   });
 
+  it('gives up after 10 seconds instead of keeping the user waiting', () => {
+    createSender();
+
+    expect(createTransport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 10_000,
+      }),
+    );
+  });
+
   it('lets a delivery error reach the caller', async () => {
     sendMail.mockRejectedValue(new Error('Connection refused'));
 
