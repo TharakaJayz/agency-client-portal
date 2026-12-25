@@ -76,7 +76,7 @@ jobs:
             --min-instances 0 --max-instances 2 \
             --cpu 1 --memory 512Mi --concurrency 80 \
             --env-vars-file infra/cloud-run.env.yaml \
-            --set-secrets "DATABASE_URL=database-url:latest,DIRECT_URL=direct-url:latest,JWT_ACCESS_SECRET=jwt-access-secret:latest" \
+            --set-secrets "DATABASE_URL=database-url:latest,DIRECT_URL=direct-url:latest,JWT_ACCESS_SECRET=jwt-access-secret:latest,SMTP_USER=smtp-user:latest,SMTP_PASS=smtp-pass:latest,MAIL_FROM=mail-from:latest" \
             --quiet
 
       - name: Smoke test

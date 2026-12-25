@@ -6,6 +6,7 @@ import { validateEnv } from './config/env.validation.js';
 import type { Env } from './config/env.validation.js';
 import { PrismaModule } from './infra/prisma/prisma.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { HealthModule } from './modules/health/health.module.js';
 
     PrismaModule,
     HealthModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}

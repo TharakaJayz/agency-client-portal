@@ -50,7 +50,19 @@ Repo → **Settings → Secrets and variables → Actions**:
 - **Variables:** `GCP_PROJECT_ID`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`, `GCP_RUNTIME_SA`
 - **Secret:** `NEON_DIRECT_URL`
 
-### 5. First deploy
+### 5. Email (Gmail)
+
+Use a Gmail account with 2-Step Verification and create an app password at
+https://myaccount.google.com/apppasswords. Then store it in Secret Manager:
+
+```bash
+PROJECT_ID=<your-project-id> bash infra/mail-secrets.sh
+```
+
+Run it again whenever the app password changes, then redeploy. Do this **before** the
+first deploy: Cloud Run refuses to start if a secret is missing.
+
+### 6. First deploy
 
 GitHub → **Actions → Deploy API → Run workflow**. After that, every green CI run on
 `main` deploys automatically. The URL is shown under Cloud Run in the Google Cloud console.
@@ -65,4 +77,3 @@ so check the email if one arrives.
 ## Not set up yet (placeholders in `cloud-run.env.yaml`)
 
 - **S3** bucket and keys: T25
-- **Gmail SMTP** password: T14
