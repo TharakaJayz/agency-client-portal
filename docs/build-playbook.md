@@ -297,13 +297,27 @@ From here on, every task is one branch → PR → green CI → squash merge.
 - Never log the link or token, and keep the sender address out of a public repo.
 - Force the test environment to Mailpit, so tests can't email real people.
 
+### Step 5.15 (T15): Sign-up endpoint ✅
+
+1. **DTO** with length limits (maximum password length too: hashing a huge one is expensive).
+2. **Service order:** hash the password → one transaction (user, agency, Owner membership, token hash) → email after the commit → return only the email.
+3. **Duplicate email:** let the unique index decide and turn that one database error into `409 EMAIL_TAKEN`.
+4. **Rate limit** on any public endpoint that sends email, before it goes live.
+5. Regenerate the typed API client.
+
+**Done when:** tests cover rollback, two simultaneous sign-ups, a failing mail server, 409, 422 and 429.
+**Traps:**
+- Checking "is this email free?" before inserting isn't enough: two requests can both pass.
+- With a Prisma 7 driver adapter, the broken index is in `meta.driverAdapterError.cause.constraint.index`, not `meta.target`.
+- Don't trim passwords in a global "trim strings" pipe.
+
 ---
 
 ## Later milestones ⬜
 
 Sections are added as each one is built:
 
-- **M1 Accounts and sign-in (rest):** sign-up, verify, login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
+- **M1 Accounts and sign-in (rest):** verify, login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
 - **M2 Workspace, team and clients:** storage (presigned uploads), workspace settings, client companies, invites, members.
 - **M3 Projects** · **M4 Updates, files and approvals** · **M5 Dashboards and demo** ·
   **M6 Billing and plan limits** · **M7 Launch polish**.
