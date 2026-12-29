@@ -32,6 +32,47 @@
           "health"
         ]
       }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "operationId": "AuthController_signup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "EMAIL_TAKEN"
+          },
+          "422": {
+            "description": "VALIDATION_FAILED"
+          },
+          "429": {
+            "description": "RATE_LIMITED"
+          }
+        },
+        "summary": "Create an account and an agency, and email a verify link",
+        "tags": [
+          "auth"
+        ]
+      }
     }
   },
   "info": {
@@ -50,6 +91,52 @@
         "name": "access_token"
       }
     },
-    "schemas": {}
+    "schemas": {
+      "SignupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Maya Perera",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "example": "maya@example.com",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "agencyName": {
+            "type": "string",
+            "example": "Bright Studio",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password",
+          "agencyName"
+        ]
+      },
+      "SignupResponseDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "maya@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      }
+    }
   }
 }

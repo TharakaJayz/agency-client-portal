@@ -5,6 +5,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { validateEnv } from './config/env.validation.js';
 import type { Env } from './config/env.validation.js';
 import { PrismaModule } from './infra/prisma/prisma.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 
@@ -33,6 +34,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
     PrismaModule,
     HealthModule,
     NotificationsModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

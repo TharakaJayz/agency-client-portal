@@ -51,6 +51,7 @@ A short, running summary of what we've done, updated after every step. It double
 - **M0 Foundations complete 🎉:** both apps deployed, CI + automatic deploys, local services, schema, error format, typed client, test setup.
 - **M1 T13 hashing and token utilities ✅ (PR #75, 2026-12-25):** `hashPassword`, `verifyPassword` (argon2id, 19 MiB), `sha256`, `generateToken` (256-bit) and `safeEqual`. Tests written first, functions hand-coded. First task through branch → PR → green CI → squash merge. Also merged Dependabot PRs #67 to #69 (GitHub Actions versions).
 - **M1 T14 mail module ✅ (PR #76, 2026-12-25):** `MailSender` contract, `SmtpMailSender` (Nodemailer: Mailpit locally, Gmail in production), `NotificationsService` with verify-email and password-reset emails, and an e2e test through Mailpit (also in CI). Gmail login comes from Secret Manager (`infra/mail-secrets.sh`). Written by Claude at the user's request.
+- **M1 T15 sign-up ✅ (PR #78, 2026-12-27):** `POST /api/auth/signup` creates user + agency + Owner membership in one transaction, stores only the hash of the verify token and emails the link after the commit. Duplicate email → `409 EMAIL_TAKEN`, decided by the unique index. Shared limit of 20 requests an hour until T21. Written by Claude at the user's request.
 
 ---
 
