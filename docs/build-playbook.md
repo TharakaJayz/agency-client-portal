@@ -311,13 +311,27 @@ From here on, every task is one branch → PR → green CI → squash merge.
 - With a Prisma 7 driver adapter, the broken index is in `meta.driverAdapterError.cause.constraint.index`, not `meta.target`.
 - Don't trim passwords in a global "trim strings" pipe.
 
+### Step 5.16 (T16): Verify email and re-send the link ✅
+
+1. **Verify:** hash the token, then find and mark it used in **one** update (right type, unused, not expired). In the same transaction, mark the user verified.
+2. **One error** (`410 TOKEN_INVALID`) for unknown, used and expired links.
+3. **Re-send:** same `202` in every case; cancel older links; at most one email per account per minute.
+4. **Lock per user** while re-sending (`pg_advisory_xact_lock`), so simultaneous requests can't all pass the one-minute check.
+5. Regenerate the typed API client.
+
+**Done when:** tests cover second use, simultaneous uses, expired, wrong-type and cancelled links, the cooldown and 429.
+**Traps:**
+- "Read, check, then mark used" lets two clicks both succeed.
+- A concurrency test can pass without testing anything: the requests may not overlap. Open the database connections first, send about 10 at once, then remove the protection and check that the test fails.
+- Filter by token type, or a password-reset link could verify an email.
+
 ---
 
 ## Later milestones ⬜
 
 Sections are added as each one is built:
 
-- **M1 Accounts and sign-in (rest):** verify, login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
+- **M1 Accounts and sign-in (rest):** login, refresh rotation, reset, tenant + roles guards, rate limits, auth pages.
 - **M2 Workspace, team and clients:** storage (presigned uploads), workspace settings, client companies, invites, members.
 - **M3 Projects** · **M4 Updates, files and approvals** · **M5 Dashboards and demo** ·
   **M6 Billing and plan limits** · **M7 Launch polish**.
